@@ -13,6 +13,9 @@ use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
 use App\Modules\Courses\Http\Controllers\Api\V1\LessonController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
+use App\Modules\Dashboard\Http\Controllers\Api\V1\AdminDashboardController;
+use App\Modules\Dashboard\Http\Controllers\Api\V1\InstructorDashboardController;
+use App\Modules\Dashboard\Http\Controllers\Api\V1\StudentDashboardController;
 use App\Modules\Payments\Http\Controllers\Api\V1\CouponController;
 use App\Modules\Payments\Http\Controllers\Api\V1\OrderController;
 use App\Modules\Payments\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -58,6 +61,7 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed', 'can:roles.manage'])->prefix('admin')->group(function (): void {
+        Route::get('/dashboard/summary', [AdminDashboardController::class, 'summary']);
         Route::get('/roles', [AdminRoleController::class, 'index']);
         Route::post('/roles', [AdminRoleController::class, 'store']);
         Route::put('/roles/{role}', [AdminRoleController::class, 'update']);
@@ -91,6 +95,18 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->middleware('can:courses.publish');
         Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete']);
     });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])
+        ->prefix('instructor/dashboard')
+        ->group(function (): void {
+            Route::get('/summary', [InstructorDashboardController::class, 'summary']);
+        });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])
+        ->prefix('student/dashboard')
+        ->group(function (): void {
+            Route::get('/summary', [StudentDashboardController::class, 'summary']);
+        });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('enrollments')->group(function (): void {
         Route::get('/me', [EnrollmentController::class, 'myEnrollments']);
