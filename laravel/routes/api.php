@@ -9,10 +9,13 @@ use App\Modules\Auth\Http\Controllers\Api\V1\SessionController;
 use App\Modules\Auth\Http\Controllers\Api\V1\TwoFactorController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseSectionController;
+use App\Modules\Courses\Http\Controllers\Api\V1\CategoryController;
+use App\Modules\Courses\Http\Controllers\Api\V1\CourseReviewController;
 use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
 use App\Modules\Courses\Http\Controllers\Api\V1\LessonController;
 use App\Modules\Courses\Http\Controllers\Api\V1\AssignmentController;
 use App\Modules\Courses\Http\Controllers\Api\V1\AssignmentSubmissionController;
+use App\Modules\Courses\Http\Controllers\Api\V1\WishlistController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
 use App\Modules\Exams\Http\Controllers\Api\V1\QuizAttemptController;
@@ -86,9 +89,11 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('courses')->group(function (): void {
         Route::get('/', [CourseController::class, 'index']);
+        Route::get('/categories', [CategoryController::class, 'index']);
         Route::post('/', [CourseController::class, 'store'])->middleware('can:courses.publish');
         Route::get('/{course}', [CourseController::class, 'show']);
         Route::put('/{course}', [CourseController::class, 'update'])->middleware('can:courses.publish');
+        Route::get('/{course}/reviews', [CourseReviewController::class, 'index']);
         Route::get('/{course}/sections', [CourseSectionController::class, 'index']);
         Route::post('/{course}/sections', [CourseSectionController::class, 'store'])->middleware('can:courses.publish');
         Route::put('/{course}/sections/{section}', [CourseSectionController::class, 'update'])->middleware('can:courses.publish');
@@ -116,6 +121,11 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('enrollments')->group(function (): void {
         Route::get('/me', [EnrollmentController::class, 'myEnrollments']);
         Route::post('/', [EnrollmentController::class, 'enroll']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('students')->group(function (): void {
+        Route::post('/reviews', [CourseReviewController::class, 'store']);
+        Route::post('/wishlist', [WishlistController::class, 'toggle']);
     });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('exams')->group(function (): void {
