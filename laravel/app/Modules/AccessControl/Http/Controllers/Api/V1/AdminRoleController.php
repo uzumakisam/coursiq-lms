@@ -9,9 +9,12 @@ use App\Models\Role;
 use App\Models\User;
 use App\Modules\AccessControl\Application\Actions\AssignRoleToUserAction;
 use App\Modules\AccessControl\Application\Actions\SyncRolePermissionsAction;
+use App\Modules\AccessControl\Http\Requests\CreateRoleRequest;
+use App\Modules\AccessControl\Http\Requests\SyncRolePermissionsRequest;
+use App\Modules\AccessControl\Http\Requests\SyncUserRolesRequest;
+use App\Modules\AccessControl\Http\Requests\UpdateRoleRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminRoleController
 {
@@ -37,18 +40,9 @@ class AdminRoleController
         ]);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(CreateRoleRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'slug' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('roles', 'slug')->where(fn ($query) => $query->where('tenant_id', $request->user()->tenant_id)),
-            ],
-            'description' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $role = Role::query()->create([
             'tenant_id' => $request->user()->tenant_id,
@@ -64,17 +58,14 @@ class AdminRoleController
         ], 201);
     }
 
-    public function update(Request $request, Role $role): JsonResponse
+    public function update(UpdateRoleRequest $request, Role $role): JsonResponse
     {
         $this->assertRoleTenant($request, $role);
         if ($role->is_system) {
             return response()->json(['success' => false, 'message' => 'System role is immutable.'], 422);
         }
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'string', 'max:80'],
-            'description' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $role->fill($validated)->save();
 
@@ -99,14 +90,10 @@ class AdminRoleController
         ]);
     }
 
-    public function syncPermissions(Request $request, Role $role): JsonResponse
+    public function syncPermissions(SyncRolePermissionsRequest $request, Role $role): JsonResponse
     {
         $this->assertRoleTenant($request, $role);
-
-        $validated = $request->validate([
-            'permissions' => ['required', 'array'],
-            'permissions.*' => ['required', 'string', 'exists:permissions,code'],
-        ]);
+        $validated = $request->validated();
 
         $permissionIds = Permission::query()
             ->whereIn('code', $validated['permissions'])
@@ -122,16 +109,12 @@ class AdminRoleController
         ]);
     }
 
-    public function syncUserRoles(Request $request, User $user): JsonResponse
+    public function syncUserRoles(SyncUserRolesRequest $request, User $user): JsonResponse
     {
         if ((int) $user->tenant_id !== (int) $request->user()->tenant_id) {
             abort(403, 'Cross-tenant assignment is not allowed.');
         }
-
-        $validated = $request->validate([
-            'roles' => ['required', 'array'],
-            'roles.*' => ['required', 'string', 'exists:roles,slug'],
-        ]);
+        $validated = $request->validated();
 
         $roleIds = Role::query()
             ->where('tenant_id', $request->user()->tenant_id)
