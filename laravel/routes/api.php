@@ -7,9 +7,13 @@ use App\Modules\Auth\Http\Controllers\Api\V1\AuthController;
 use App\Modules\Auth\Http\Controllers\Api\V1\ProfileController;
 use App\Modules\Auth\Http\Controllers\Api\V1\SessionController;
 use App\Modules\Auth\Http\Controllers\Api\V1\TwoFactorController;
+use App\Modules\SaaS\Http\Controllers\Api\V1\TenantAdminController;
+use App\Modules\SaaS\Http\Controllers\Api\V1\TenantOnboardingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+    Route::post('/saas/onboard', [TenantOnboardingController::class, 'onboard']);
+
     Route::prefix('auth')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register']);
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -41,5 +45,10 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/roles/{role}', [AdminRoleController::class, 'destroy']);
         Route::put('/roles/{role}/permissions', [AdminRoleController::class, 'syncPermissions']);
         Route::put('/users/{user}/roles', [AdminRoleController::class, 'syncUserRoles']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed'])->prefix('tenant')->group(function (): void {
+        Route::get('/current', [TenantAdminController::class, 'showCurrent']);
+        Route::post('/domains', [TenantAdminController::class, 'attachDomain'])->middleware('can:roles.manage');
     });
 });
