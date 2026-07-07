@@ -75,6 +75,16 @@ class Course extends Model
         return $this->hasMany(WishlistItem::class);
     }
 
+    public function studentNotes(): HasMany
+    {
+        return $this->hasMany(StudentNote::class);
+    }
+
+    public function discussions(): HasMany
+    {
+        return $this->hasMany(Discussion::class);
+    }
+
     public function sections(): HasMany
     {
         return $this->hasMany(CourseSection::class)->orderBy('sort_order');
