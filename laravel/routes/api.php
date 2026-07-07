@@ -13,13 +13,19 @@ use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
 use App\Modules\Payments\Http\Controllers\Api\V1\CouponController;
 use App\Modules\Payments\Http\Controllers\Api\V1\OrderController;
+use App\Modules\SaaS\Http\Controllers\Api\V1\InstallerController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantAdminController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantOnboardingController;
+use App\Modules\SaaS\Http\Controllers\Api\V1\UpdateManagerController;
 use App\Modules\Cms\Http\Controllers\Api\V1\PageController;
+use App\Modules\Cms\Http\Controllers\Api\V1\PageBuilderController;
 use App\Modules\Cms\Http\Controllers\Api\V1\PostController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+    Route::get('/install/status', [InstallerController::class, 'status']);
+    Route::post('/install/setup', [InstallerController::class, 'setup'])->middleware('throttle:2,10');
+
     Route::post('/saas/onboard', [TenantOnboardingController::class, 'onboard']);
 
     Route::prefix('auth')->group(function (): void {
@@ -97,4 +103,22 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/posts', [PostController::class, 'index']);
         Route::post('/posts', [PostController::class, 'store'])->middleware('can:cms.manage');
     });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed', 'can:cms.manage'])
+        ->prefix('admin/page-builder')
+        ->group(function (): void {
+            Route::get('/pages', [PageBuilderController::class, 'index']);
+            Route::post('/pages/{page}/save-draft', [PageBuilderController::class, 'saveDraft']);
+            Route::post('/pages/{page}/publish', [PageBuilderController::class, 'publish']);
+            Route::get('/pages/{page}/revisions', [PageBuilderController::class, 'revisions']);
+            Route::post('/pages/{page}/restore/{revisionId}', [PageBuilderController::class, 'restore'])
+                ->whereNumber('revisionId');
+        });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'ensure.2fa.passed', 'can:roles.manage'])
+        ->prefix('admin/updater')
+        ->group(function (): void {
+            Route::get('/history', [UpdateManagerController::class, 'index']);
+            Route::post('/apply', [UpdateManagerController::class, 'apply']);
+        });
 });
