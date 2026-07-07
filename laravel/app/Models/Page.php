@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Page extends Model
 {
@@ -36,5 +37,15 @@ class Page extends Model
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
+    }
+
+    public function layouts(): HasMany
+    {
+        return $this->hasMany(PageLayout::class);
+    }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(PageRevision::class);
     }
 }
