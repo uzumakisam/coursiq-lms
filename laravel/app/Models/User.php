@@ -60,6 +60,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'role_user')->withTimestamps();
     }
 
+    public function securitySetting(): HasOne
+    {
+        return $this->hasOne(UserSecuritySetting::class);
+    }
+
     public function hasPermission(string $permissionCode): bool
     {
         return $this->roles()
