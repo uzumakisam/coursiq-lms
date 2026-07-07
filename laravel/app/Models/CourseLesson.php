@@ -60,4 +60,14 @@ class CourseLesson extends Model
     {
         return $this->hasMany(LessonProgress::class, 'lesson_id');
     }
+
+    public function studentNotes(): HasMany
+    {
+        return $this->hasMany(StudentNote::class, 'lesson_id');
+    }
+
+    public function discussions(): HasMany
+    {
+        return $this->hasMany(Discussion::class, 'lesson_id');
+    }
 }
