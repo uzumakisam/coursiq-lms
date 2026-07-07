@@ -108,6 +108,48 @@ class LessonController
         return response()->json(['success' => true, 'message' => 'Lesson deleted successfully']);
     }
 
+    public function duplicate(Request $request, CourseLesson $lesson): JsonResponse
+    {
+        $tenantId = (int) $request->attributes->get('tenant_id', 0);
+        if ($tenantId !== (int) $lesson->tenant_id) {
+            abort(403, 'Cross-tenant access is forbidden.');
+        }
+
+        $maxSortOrder = CourseLesson::query()
+            ->where('tenant_id', $lesson->tenant_id)
+            ->where('course_id', $lesson->course_id)
+            ->where('section_id', $lesson->section_id)
+            ->max('sort_order');
+
+        $baseSlug = $lesson->slug;
+        $suffix = 1;
+        do {
+            $newSlug = "{$baseSlug}-copy-{$suffix}";
+            $exists = CourseLesson::query()
+                ->where('course_id', $lesson->course_id)
+                ->where('slug', $newSlug)
+                ->exists();
+            $suffix++;
+        } while ($exists);
+
+        $copy = CourseLesson::query()->create([
+            'tenant_id' => $lesson->tenant_id,
+            'course_id' => $lesson->course_id,
+            'section_id' => $lesson->section_id,
+            'title' => $lesson->title.' (Copy)',
+            'slug' => $newSlug,
+            'type' => $lesson->type,
+            'content_json' => $lesson->content_json,
+            'duration_minutes' => $lesson->duration_minutes,
+            'sort_order' => (int) $maxSortOrder + 1,
+            'is_free_preview' => $lesson->is_free_preview,
+            'is_published' => false,
+            'published_at' => null,
+        ]);
+
+        return response()->json(['success' => true, 'data' => $copy], 201);
+    }
+
     public function complete(Request $request, CourseLesson $lesson): JsonResponse
     {
         $tenantId = (int) $request->attributes->get('tenant_id', 0);
