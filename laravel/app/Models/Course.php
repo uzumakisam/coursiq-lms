@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
@@ -19,9 +20,13 @@ class Course extends Model
     protected $fillable = [
         'tenant_id',
         'instructor_id',
+        'category_id',
         'title',
         'slug',
         'description',
+        'seo_title',
+        'seo_description',
+        'seo_keywords_json',
         'status',
         'price_minor',
         'currency',
@@ -33,6 +38,7 @@ class Course extends Model
      */
     protected $casts = [
         'published_at' => 'datetime',
+        'seo_keywords_json' => 'array',
     ];
 
     public function tenant(): BelongsTo
@@ -43,6 +49,11 @@ class Course extends Model
     public function instructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'instructor_id');
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
     public function enrollments(): HasMany
@@ -83,6 +94,11 @@ class Course extends Model
     public function discussions(): HasMany
     {
         return $this->hasMany(Discussion::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(CourseTag::class, 'course_tag_map', 'course_id', 'tag_id')->withTimestamps();
     }
 
     public function sections(): HasMany

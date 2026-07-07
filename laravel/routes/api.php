@@ -9,6 +9,7 @@ use App\Modules\Auth\Http\Controllers\Api\V1\SessionController;
 use App\Modules\Auth\Http\Controllers\Api\V1\TwoFactorController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseSectionController;
+use App\Modules\Courses\Http\Controllers\Api\V1\CourseTagController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CategoryController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseReviewController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CurriculumController;
@@ -93,9 +94,12 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('courses')->group(function (): void {
         Route::get('/', [CourseController::class, 'index']);
         Route::get('/categories', [CategoryController::class, 'index']);
+        Route::get('/tags', [CourseTagController::class, 'index']);
+        Route::post('/tags', [CourseTagController::class, 'store'])->middleware('can:courses.publish');
         Route::post('/', [CourseController::class, 'store'])->middleware('can:courses.publish');
         Route::get('/{course}', [CourseController::class, 'show']);
         Route::put('/{course}', [CourseController::class, 'update'])->middleware('can:courses.publish');
+        Route::put('/{course}/tags', [CourseTagController::class, 'sync'])->middleware('can:courses.publish');
         Route::get('/{course}/reviews', [CourseReviewController::class, 'index']);
         Route::get('/{course}/discussions', [DiscussionController::class, 'index']);
         Route::get('/{course}/sections', [CourseSectionController::class, 'index']);
