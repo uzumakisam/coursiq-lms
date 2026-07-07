@@ -124,10 +124,12 @@ class PageBuilderController
         return response()->json(['success' => true, 'data' => $items]);
     }
 
-    public function restore(Request $request, Page $page, PageRevision $revision): JsonResponse
+    public function restore(Request $request, Page $page, int $revisionId): JsonResponse
     {
         $tenantId = (int) $request->attributes->get('tenant_id', 0);
         $this->assertPageScope($page, $tenantId);
+
+        $revision = PageRevision::query()->findOrFail($revisionId);
 
         if ((int) $revision->tenant_id !== $tenantId || (int) $revision->page_id !== (int) $page->id) {
             abort(403, 'Cross-tenant access is forbidden.');
@@ -173,7 +175,7 @@ class PageBuilderController
                     'version' => $nextVersion,
                     'layout' => $layout,
                     'components' => $components,
-                    'restored_from_revision_id' => $request->route('revisionId'),
+                    'restored_from_revision_id' => $revisionId,
                 ],
             ]);
         });
