@@ -18,6 +18,8 @@ class RoleAndPermissionSeeder extends Seeder
             ['module' => 'users', 'action' => 'update', 'code' => 'users.update'],
             ['module' => 'roles', 'action' => 'manage', 'code' => 'roles.manage'],
             ['module' => 'courses', 'action' => 'publish', 'code' => 'courses.publish'],
+            ['module' => 'quiz', 'action' => 'manage', 'code' => 'quiz.manage'],
+            ['module' => 'assignment', 'action' => 'manage', 'code' => 'assignment.manage'],
             ['module' => 'payments', 'action' => 'manage', 'code' => 'payments.manage'],
             ['module' => 'cms', 'action' => 'manage', 'code' => 'cms.manage'],
             ['module' => 'payouts', 'action' => 'approve', 'code' => 'payouts.approve'],
@@ -51,7 +53,7 @@ class RoleAndPermissionSeeder extends Seeder
                 $role->permissions()->sync(Permission::query()->whereNotIn('code', ['payouts.approve'])->pluck('id')->all());
             }
             if ($roleData['slug'] === 'instructor') {
-                $role->permissions()->sync(Permission::query()->whereIn('code', ['courses.publish', 'cms.manage'])->pluck('id')->all());
+                $role->permissions()->sync(Permission::query()->whereIn('code', ['courses.publish', 'quiz.manage', 'assignment.manage', 'cms.manage'])->pluck('id')->all());
             }
             if ($roleData['slug'] === 'student') {
                 $role->permissions()->sync([]);
