@@ -11,8 +11,12 @@ use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
 use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
+use App\Modules\Payments\Http\Controllers\Api\V1\CouponController;
+use App\Modules\Payments\Http\Controllers\Api\V1\OrderController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantAdminController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantOnboardingController;
+use App\Modules\Cms\Http\Controllers\Api\V1\PageController;
+use App\Modules\Cms\Http\Controllers\Api\V1\PostController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -77,5 +81,20 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('exam-attempts')->group(function (): void {
         Route::post('/{attempt}/submit', [ExamAttemptController::class, 'submit']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('payments')->group(function (): void {
+        Route::get('/coupons', [CouponController::class, 'index'])->middleware('can:payments.manage');
+        Route::post('/coupons', [CouponController::class, 'store'])->middleware('can:payments.manage');
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders', [OrderController::class, 'store']);
+        Route::post('/orders/{order}/capture', [OrderController::class, 'capture']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('cms')->group(function (): void {
+        Route::get('/pages', [PageController::class, 'index']);
+        Route::post('/pages', [PageController::class, 'store'])->middleware('can:cms.manage');
+        Route::get('/posts', [PostController::class, 'index']);
+        Route::post('/posts', [PostController::class, 'store'])->middleware('can:cms.manage');
     });
 });
