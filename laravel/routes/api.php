@@ -8,7 +8,9 @@ use App\Modules\Auth\Http\Controllers\Api\V1\ProfileController;
 use App\Modules\Auth\Http\Controllers\Api\V1\SessionController;
 use App\Modules\Auth\Http\Controllers\Api\V1\TwoFactorController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
+use App\Modules\Courses\Http\Controllers\Api\V1\CourseSectionController;
 use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
+use App\Modules\Courses\Http\Controllers\Api\V1\LessonController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
 use App\Modules\Payments\Http\Controllers\Api\V1\CouponController;
@@ -71,6 +73,16 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/', [CourseController::class, 'store'])->middleware('can:courses.publish');
         Route::get('/{course}', [CourseController::class, 'show']);
         Route::put('/{course}', [CourseController::class, 'update'])->middleware('can:courses.publish');
+        Route::get('/{course}/sections', [CourseSectionController::class, 'index']);
+        Route::post('/{course}/sections', [CourseSectionController::class, 'store'])->middleware('can:courses.publish');
+        Route::put('/{course}/sections/{section}', [CourseSectionController::class, 'update'])->middleware('can:courses.publish');
+        Route::delete('/{course}/sections/{section}', [CourseSectionController::class, 'destroy'])->middleware('can:courses.publish');
+        Route::get('/{course}/lessons', [LessonController::class, 'index']);
+        Route::post('/{course}/lessons', [LessonController::class, 'store'])->middleware('can:courses.publish');
+        Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
+        Route::put('/lessons/{lesson}', [LessonController::class, 'update'])->middleware('can:courses.publish');
+        Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->middleware('can:courses.publish');
+        Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete']);
     });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('enrollments')->group(function (): void {
