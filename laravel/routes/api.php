@@ -15,6 +15,7 @@ use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
 use App\Modules\Payments\Http\Controllers\Api\V1\CouponController;
 use App\Modules\Payments\Http\Controllers\Api\V1\OrderController;
+use App\Modules\Payments\Http\Controllers\Api\V1\PaymentWebhookController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\InstallerController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantAdminController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantOnboardingController;
@@ -27,6 +28,8 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function (): void {
     Route::get('/install/status', [InstallerController::class, 'status']);
     Route::post('/install/setup', [InstallerController::class, 'setup'])->middleware('throttle:2,10');
+    Route::post('/payments/webhooks/{provider}', [PaymentWebhookController::class, 'receive'])
+        ->middleware('throttle:60,1');
 
     Route::post('/saas/onboard', [TenantOnboardingController::class, 'onboard']);
 
