@@ -11,8 +11,13 @@ use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
 use App\Modules\Courses\Http\Controllers\Api\V1\CourseSectionController;
 use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
 use App\Modules\Courses\Http\Controllers\Api\V1\LessonController;
+use App\Modules\Courses\Http\Controllers\Api\V1\AssignmentController;
+use App\Modules\Courses\Http\Controllers\Api\V1\AssignmentSubmissionController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
 use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
+use App\Modules\Exams\Http\Controllers\Api\V1\QuizAttemptController;
+use App\Modules\Exams\Http\Controllers\Api\V1\QuizController;
+use App\Modules\Exams\Http\Controllers\Api\V1\QuizQuestionController;
 use App\Modules\Dashboard\Http\Controllers\Api\V1\AdminDashboardController;
 use App\Modules\Dashboard\Http\Controllers\Api\V1\InstructorDashboardController;
 use App\Modules\Dashboard\Http\Controllers\Api\V1\StudentDashboardController;
@@ -120,8 +125,27 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/{exam}/attempts/start', [ExamAttemptController::class, 'start']);
     });
 
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('quizzes')->group(function (): void {
+        Route::get('/', [QuizController::class, 'index']);
+        Route::post('/', [QuizController::class, 'store'])->middleware('can:quiz.manage');
+        Route::post('/{quiz}/publish', [QuizController::class, 'publish'])->middleware('can:quiz.manage');
+        Route::post('/{quiz}/questions', [QuizQuestionController::class, 'store'])->middleware('can:quiz.manage');
+        Route::post('/{quiz}/attempts/start', [QuizAttemptController::class, 'start']);
+    });
+
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('exam-attempts')->group(function (): void {
         Route::post('/{attempt}/submit', [ExamAttemptController::class, 'submit']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('quiz-attempts')->group(function (): void {
+        Route::post('/{attempt}/submit', [QuizAttemptController::class, 'submit']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('assignments')->group(function (): void {
+        Route::get('/', [AssignmentController::class, 'index']);
+        Route::post('/', [AssignmentController::class, 'store'])->middleware('can:assignment.manage');
+        Route::post('/{assignment}/publish', [AssignmentController::class, 'publish'])->middleware('can:assignment.manage');
+        Route::post('/{assignment}/submissions', [AssignmentSubmissionController::class, 'submit']);
     });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('payments')->group(function (): void {
