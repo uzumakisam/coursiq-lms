@@ -66,6 +66,10 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed'])->prefix('tenant')->group(function (): void {
         Route::get('/current', [TenantAdminController::class, 'showCurrent']);
         Route::post('/domains', [TenantAdminController::class, 'attachDomain'])->middleware('can:roles.manage');
+        Route::get('/users', [TenantAdminController::class, 'users'])->middleware('can:roles.manage');
+        Route::post('/users', [TenantAdminController::class, 'createUser'])->middleware('can:roles.manage');
+        Route::patch('/users/{user}/status', [TenantAdminController::class, 'updateUserStatus'])->middleware('can:roles.manage');
+        Route::put('/settings', [TenantAdminController::class, 'updateSettings'])->middleware('can:roles.manage');
     });
 
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('courses')->group(function (): void {
