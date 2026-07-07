@@ -12,14 +12,14 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function (): void {
     Route::prefix('auth')->group(function (): void {
         Route::post('/register', [AuthController::class, 'register']);
-        Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
-        Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+        Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:3,15');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:3,15');
 
         Route::middleware(['auth:sanctum', 'ensure.user.active'])->group(function (): void {
             Route::post('/logout', [AuthController::class, 'logout']);
             Route::post('/2fa/enable', [TwoFactorController::class, 'enable']);
-            Route::post('/2fa/verify', [TwoFactorController::class, 'verify']);
+            Route::post('/2fa/verify', [TwoFactorController::class, 'verify'])->middleware('throttle:5,10');
             Route::post('/2fa/disable', [TwoFactorController::class, 'disable']);
         });
     });
