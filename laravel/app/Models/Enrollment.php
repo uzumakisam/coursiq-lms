@@ -47,4 +47,39 @@ class Enrollment extends Model
     {
         return $this->belongsTo(User::class, 'student_id');
     }
+
+    public function recalculateProgressFromLessons(): void
+    {
+        $totalLessons = CourseLesson::query()
+            ->where('tenant_id', $this->tenant_id)
+            ->where('course_id', $this->course_id)
+            ->where('is_published', true)
+            ->count();
+
+        if ($totalLessons === 0) {
+            $this->forceFill([
+                'progress_percent' => 0,
+                'completed_at' => null,
+            ])->save();
+
+            return;
+        }
+
+        $completedLessons = LessonProgress::query()
+            ->where('tenant_id', $this->tenant_id)
+            ->where('student_id', $this->student_id)
+            ->where('status', 'completed')
+            ->whereHas('lesson', function ($query): void {
+                $query
+                    ->where('course_id', $this->course_id)
+                    ->where('is_published', true);
+            })
+            ->count();
+
+        $progress = (int) round(($completedLessons / $totalLessons) * 100);
+        $this->forceFill([
+            'progress_percent' => $progress,
+            'completed_at' => $progress >= 100 ? now() : null,
+        ])->save();
+    }
 }

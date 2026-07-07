@@ -54,4 +54,14 @@ class Course extends Model
     {
         return $this->hasMany(Exam::class);
     }
+
+    public function sections(): HasMany
+    {
+        return $this->hasMany(CourseSection::class)->orderBy('sort_order');
+    }
+
+    public function lessons(): HasMany
+    {
+        return $this->hasMany(CourseLesson::class)->orderBy('sort_order');
+    }
 }

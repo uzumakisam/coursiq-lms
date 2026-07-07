@@ -82,6 +82,11 @@ class User extends Authenticatable
         return $this->hasMany(Enrollment::class, 'student_id');
     }
 
+    public function lessonProgresses(): HasMany
+    {
+        return $this->hasMany(LessonProgress::class, 'student_id');
+    }
+
     public function hasPermission(string $permissionCode): bool
     {
         return $this->roles()
