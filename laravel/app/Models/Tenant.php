@@ -58,4 +58,9 @@ class Tenant extends Model
     {
         return $this->hasMany(TenantUsage::class);
     }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class);
+    }
 }

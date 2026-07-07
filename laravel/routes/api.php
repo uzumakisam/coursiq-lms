@@ -7,6 +7,10 @@ use App\Modules\Auth\Http\Controllers\Api\V1\AuthController;
 use App\Modules\Auth\Http\Controllers\Api\V1\ProfileController;
 use App\Modules\Auth\Http\Controllers\Api\V1\SessionController;
 use App\Modules\Auth\Http\Controllers\Api\V1\TwoFactorController;
+use App\Modules\Courses\Http\Controllers\Api\V1\CourseController;
+use App\Modules\Courses\Http\Controllers\Api\V1\EnrollmentController;
+use App\Modules\Exams\Http\Controllers\Api\V1\ExamAttemptController;
+use App\Modules\Exams\Http\Controllers\Api\V1\ExamController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantAdminController;
 use App\Modules\SaaS\Http\Controllers\Api\V1\TenantOnboardingController;
 use Illuminate\Support\Facades\Route;
@@ -50,5 +54,28 @@ Route::prefix('v1')->group(function (): void {
     Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed'])->prefix('tenant')->group(function (): void {
         Route::get('/current', [TenantAdminController::class, 'showCurrent']);
         Route::post('/domains', [TenantAdminController::class, 'attachDomain'])->middleware('can:roles.manage');
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('courses')->group(function (): void {
+        Route::get('/', [CourseController::class, 'index']);
+        Route::post('/', [CourseController::class, 'store'])->middleware('can:courses.publish');
+        Route::get('/{course}', [CourseController::class, 'show']);
+        Route::put('/{course}', [CourseController::class, 'update'])->middleware('can:courses.publish');
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('enrollments')->group(function (): void {
+        Route::get('/me', [EnrollmentController::class, 'myEnrollments']);
+        Route::post('/', [EnrollmentController::class, 'enroll']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('exams')->group(function (): void {
+        Route::get('/', [ExamController::class, 'index']);
+        Route::post('/', [ExamController::class, 'store'])->middleware('can:courses.publish');
+        Route::post('/{exam}/publish', [ExamController::class, 'publish'])->middleware('can:courses.publish');
+        Route::post('/{exam}/attempts/start', [ExamAttemptController::class, 'start']);
+    });
+
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context'])->prefix('exam-attempts')->group(function (): void {
+        Route::post('/{attempt}/submit', [ExamAttemptController::class, 'submit']);
     });
 });
