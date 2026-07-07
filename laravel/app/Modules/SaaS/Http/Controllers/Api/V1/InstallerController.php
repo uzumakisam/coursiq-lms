@@ -51,9 +51,9 @@ class InstallerController
             $meta = [
                 'installed_version' => (string) ($validated['app_version'] ?? '1.0.0'),
                 'build_channel' => (string) ($validated['build_channel'] ?? 'stable'),
-                'storage_driver' => (string) ($validated['storage']['driver'] ?? 'local'),
-                'mail_host' => (string) ($validated['mail']['host'] ?? ''),
-                'db_host' => (string) ($validated['db']['host'] ?? ''),
+                'storage_driver' => (string) data_get($validated, 'storage.driver', 'local'),
+                'mail_host' => (string) data_get($validated, 'mail.host', ''),
+                'db_host' => (string) data_get($validated, 'db.host', ''),
             ];
 
             foreach ($meta as $key => $value) {
