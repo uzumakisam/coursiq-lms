@@ -34,7 +34,7 @@ Route::prefix('v1')->group(function (): void {
         Route::delete('/me/sessions', [SessionController::class, 'destroyAllExceptCurrent']);
     });
 
-    Route::middleware(['auth:sanctum', 'ensure.user.active', 'can:roles.manage'])->prefix('admin')->group(function (): void {
+    Route::middleware(['auth:sanctum', 'ensure.user.active', 'ensure.2fa.passed', 'can:roles.manage'])->prefix('admin')->group(function (): void {
         Route::get('/roles', [AdminRoleController::class, 'index']);
         Route::post('/roles', [AdminRoleController::class, 'store']);
         Route::put('/roles/{role}', [AdminRoleController::class, 'update']);
