@@ -28,6 +28,11 @@ class CreateCourseRequest extends FormRequest
                 Rule::unique('courses', 'slug')->where(fn ($query) => $query->where('tenant_id', $this->user()?->tenant_id)),
             ],
             'description' => ['nullable', 'string'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'seo_title' => ['nullable', 'string', 'max:60'],
+            'seo_description' => ['nullable', 'string', 'max:160'],
+            'seo_keywords' => ['nullable', 'array'],
+            'seo_keywords.*' => ['string', 'max:50'],
             'price_minor' => ['nullable', 'integer', 'min:0'],
             'currency' => ['nullable', 'string', 'size:3'],
         ];
