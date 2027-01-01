@@ -1,6 +1,7 @@
 # Coursiq LMS
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Frontend build](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml)
 [![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
 
 Coursiq is an LMS development project centered on modular Laravel APIs for course
@@ -46,8 +47,7 @@ secured Laravel instance. The tests do not require live credentials or a databas
 
 The original frontend uses Bun and a lockfile. Install its dependencies with
 `bun install --frozen-lockfile`, then start the development server with `bun run dev`.
-The introductory page is a developer preview, not a functioning student or instructor application. Frontend
-build and runtime have not been verified as part of the SDK development work.
+The introductory page is a developer preview, not a functioning student or instructor application. The frontend build passes GitHub Actions; interactive runtime and live Laravel integration remain unverified.
 
 ## Backend integration
 
