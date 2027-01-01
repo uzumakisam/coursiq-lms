@@ -65,7 +65,8 @@ three free text courses, and provisions a **new** learner with a random email
 and password each time. It never resets an existing learner's password or
 creates an administrator. Save the printed login locally. Sign in to the
 frontend at http://127.0.0.1:3000 while the Laravel development server is running
-at http://127.0.0.1:8000.
+at http://127.0.0.1:8000. The API allows only that frontend origin for cross-origin
+browser requests, with bearer authentication and no cookies.
 
 Do not reuse demo credentials, tunnel these ports, or run against a real
 database. The direct enrollment endpoint intentionally rejects paid courses

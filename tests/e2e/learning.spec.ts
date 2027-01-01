@@ -4,9 +4,11 @@ test("local learner signs in, enrolls, reads, saves completion and sees persiste
   const email = process.env.COURSIQ_DEMO_EMAIL;
   const password = process.env.COURSIQ_DEMO_PASSWORD;
   if (!email || !password) throw new Error("Create a local demo account and supply COURSIQ_DEMO_EMAIL and COURSIQ_DEMO_PASSWORD.");
-  const probe = await page.request.get("/api/v1/me", { headers: { Accept: "application/json" } });
-  expect(probe.status(), "The Vite proxy must reach the authenticated Laravel API").toBe(401);
+  const probe = await page.request.get("http://127.0.0.1:8000/api/v1/me", { headers: { Accept: "application/json", Origin: "http://127.0.0.1:3000" } });
+  console.info("Direct API health probe:", probe.status(), probe.headers()["content-type"]);
+  expect(probe.status(), "The standalone Laravel HTTP API must reject unauthenticated access").toBe(401);
   expect(probe.headers()["content-type"]).toContain("application/json");
+  expect(probe.headers()["access-control-allow-origin"]).toBe("http://127.0.0.1:3000");
   page.on("response", (response) => {
     const path = new URL(response.url()).pathname;
     if (path.startsWith("/api/v1/")) console.info("API", response.request().method(), path, response.status());

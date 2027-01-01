@@ -45,7 +45,7 @@ courses, enroll for free, read a lesson, and mark it complete. Progress is saved
 in the local SQLite database. You can sign out and sign in again to see it.
 
 The runtime binds to loopback only; do not expose it with a public tunnel or
-proxy. The browser session token is held in memory, not browser storage.
+proxy. Use the exact frontend address above because the API permits that origin only. The browser session token is held in memory, not browser storage.
 Refreshing the page requires signing in again.
 
 See [Laravel setup](laravel/README.md) for Windows instructions and scope.

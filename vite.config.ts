@@ -16,13 +16,10 @@ export default defineConfig({
   resolve: {
     dedupe: ["react", "react-dom", "@tanstack/react-router", "@tanstack/react-query"],
   },
-  // This developer preview must stay local. Only proxy to the local Laravel API.
+  // This developer preview must stay local; Laravel allows this origin only.
   server: {
     host: "127.0.0.1",
     port: 3000,
     strictPort: true,
-    proxy: {
-      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true },
-    },
   },
 });

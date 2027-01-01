@@ -95,6 +95,24 @@ class LearnerWorkspaceTest extends TestCase
         $this->deleteJson("/api/v1/courses/lessons/{$lesson->id}")->assertForbidden();
     }
 
+
+    public function test_browser_api_is_limited_to_the_local_frontend_origin(): void
+    {
+        $this->withHeaders([
+            'Origin' => 'http://127.0.0.1:3000',
+            'Access-Control-Request-Method' => 'POST',
+            'Access-Control-Request-Headers' => 'authorization,content-type',
+        ])->options('/api/v1/auth/login')->assertNoContent()
+            ->assertHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:3000');
+
+        $this->withHeaders([
+            'Origin' => 'https://untrusted.example.test',
+            'Access-Control-Request-Method' => 'POST',
+            'Access-Control-Request-Headers' => 'authorization,content-type',
+        ])->options('/api/v1/auth/login')->assertNoContent()
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
+    }
+
     private function demoLogin(): array
     {
         $this->assertSame(0, Artisan::call('coursiq:demo', ['--json' => true]));

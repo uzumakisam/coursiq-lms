@@ -43,7 +43,7 @@ export async function request<T>(
   token?: string,
   options: { method?: "GET" | "POST"; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
-  const response = await fetch("/api/v1" + path, {
+  const response = await fetch("http://127.0.0.1:8000/api/v1" + path, {
     method: options.method ?? "GET",
     signal: options.signal,
     credentials: "omit",

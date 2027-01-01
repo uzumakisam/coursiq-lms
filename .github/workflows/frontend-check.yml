@@ -58,5 +58,13 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:8000/up >/dev/null
+          STATUS="$(curl -sS -o /tmp/coursiq-api-probe.json -w '%{http_code}' -H 'Accept: application/json' -H 'Origin: http://127.0.0.1:3000' http://127.0.0.1:8000/api/v1/me)"
+          echo "Laravel direct HTTP auth probe: $STATUS"
+          if [ "$STATUS" != "401" ]; then
+            # This probe is unauthenticated; print only its generic status message and server error class.
+            jq -r '.message // "No JSON error message"' /tmp/coursiq-api-probe.json || true
+            grep -oE '[A-Za-z]+Exception' storage/logs/laravel.log 2>/dev/null | tail -n 5 || true
+            exit 1
+          fi
           cd ..
           bun run test:e2e
