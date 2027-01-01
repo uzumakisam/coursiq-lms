@@ -21,5 +21,10 @@ implementation pack, not a production service.
 - Expand API client resource contracts with integration tests.
 
 For sensitive findings, use a private channel approved by the repository owner
-rather than posting exploit details in a public issue. Before accepting external
-contributions, the owner must choose a license and review contribution terms.
+rather than posting exploit details in a public issue. See [SECURITY.md](SECURITY.md) for reporting guidance.
+
+## Contribution licensing
+
+Project contributions intended for inclusion are submitted under the
+[Apache License, Version 2.0](LICENSE). Contribute only work you have the right
+to submit. Preserve applicable third-party copyright and license notices.

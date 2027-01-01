@@ -1,5 +1,9 @@
 # Coursiq LMS
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Frontend build](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml)
+[![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
+
 Coursiq is an LMS development project centered on modular Laravel APIs for course
 management, authentication, roles, assessments, commerce, and multi-tenant
 learning environments.
@@ -7,7 +11,7 @@ learning environments.
 **Status: pre-release implementation pack, not a production-ready application.**
 
 The repository contains a Laravel implementation pack and an initial TanStack
-Start frontend scaffold; the frontend home page has not yet been implemented.
+Start frontend with a project introduction and development-status page.
 The API pack still needs integration into a complete Laravel application.
 An experimental, independently testable JavaScript SDK is included.
 
@@ -43,8 +47,7 @@ secured Laravel instance. The tests do not require live credentials or a databas
 
 The original frontend uses Bun and a lockfile. Install its dependencies with
 `bun install --frozen-lockfile`, then start the development server with `bun run dev`.
-This is a scaffold, not an existing student or instructor application. Frontend
-build and runtime have not been verified as part of the SDK development work.
+The introductory page is a developer preview, not a functioning student or instructor application. The frontend build passes GitHub Actions; interactive runtime and live Laravel integration remain unverified.
 
 ## Backend integration
 
@@ -56,11 +59,17 @@ registration, configuration, a database, and tests. No `composer.json`,
 ## Contributing and development
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[release readiness](docs/RELEASE_READINESS.md). Do not rewrite published history
-or remove Lovable sync metadata when integrating this update.
+[release readiness](docs/RELEASE_READINESS.md). Development is managed through GitHub;
+no Lovable account is required to commit or review changes. The inherited Vite
+configuration still uses the Lovable build plugin until a standalone build migration
+can be verified. Preserve published Git history.
+
+## Security
+
+Report sensitive issues privately; see [SECURITY.md](SECURITY.md). Do not deploy this implementation pack with production student data.
 
 ## License
 
-No project-wide license has been selected in this archive. Do not assume that
-this source may be redistributed. The project owner should review ownership
-and third-party terms before publishing and choose an appropriate license.
+Coursiq LMS project code is licensed under the [Apache License, Version 2.0](LICENSE).
+Third-party dependencies and incorporated materials retain their own applicable licenses and notices.
+The license is not a statement of production readiness or a warranty.

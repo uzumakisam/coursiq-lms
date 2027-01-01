@@ -7,10 +7,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -37,9 +36,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,18 +73,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Coursiq Learning Hub is a commercial Laravel-based Learning Management System for diverse educational needs." },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Coursiq Learning Hub is a commercial Laravel-based Learning Management System for diverse educational needs." },
+      { title: "Coursiq LMS" },
+      { name: "description", content: "Coursiq LMS is a modular learning management system development project with Laravel APIs and a JavaScript SDK." },
+      { property: "og:title", content: "Coursiq LMS" },
+      { property: "og:description", content: "Coursiq LMS is a modular learning management system development project with Laravel APIs and a JavaScript SDK." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "Lovable App" },
-      { name: "twitter:description", content: "Coursiq Learning Hub is a commercial Laravel-based Learning Management System for diverse educational needs." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/07a98885-3a28-419e-bddd-f4187c6c346a/id-preview-aa1e2ff7--c62c8d96-efe1-423c-991c-e94d3b69b37c.lovable.app-1783419766636.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/07a98885-3a28-419e-bddd-f4187c6c346a/id-preview-aa1e2ff7--c62c8d96-efe1-423c-991c-e94d3b69b37c.lovable.app-1783419766636.png" },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Coursiq LMS" },
+      { name: "twitter:description", content: "Coursiq LMS is a modular learning management system development project with Laravel APIs and a JavaScript SDK." },
+
+
     ],
     links: [
       {

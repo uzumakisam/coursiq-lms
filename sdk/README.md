@@ -89,4 +89,8 @@ including upstream error bodies in error messages.
 - Read-only API methods only. No payments, mutations, auth/login, or installer setup.
 - No live Laravel test application is included in the original archive.
 - No publishing or package registry ownership is asserted. The manifest is
-  intentionally private pending licensing, API integration, and package-name review.
+  intentionally private pending API integration and package-name review.
+
+## License
+
+[Apache License 2.0](LICENSE). Third-party notices, where present, remain applicable.
