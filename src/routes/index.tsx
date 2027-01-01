@@ -1,3 +1,4 @@
+import { Studio, Members, FinalQuiz } from "../academy";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -13,7 +14,7 @@ import type { Course, Enrollment, Lesson, LessonDetail, Profile } from "../lib/l
 
 const repository = "https://github.com/uzumakisam/coursiq-lms";
 export const Route = createFileRoute("/")({ component: LearningApp });
-type View = "overview" | "explore" | "learning";
+type View = "studio" | "members" | "overview" | "explore" | "learning";
 
 function Brand() {
   return <div className="cq-brand"><span className="cq-mark"><GraduationCap size={24} /></span><span>Coursiq<span className="cq-brand-dot">.</span></span></div>;
@@ -114,6 +115,11 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
   const completed = enrollments.filter((item) => item.status !== "canceled" && item.progress_percent >= 100).length;
   const myCourses = courses.filter((course) => activeEnrollment(enrollments, course.id));
   const published = courses.filter((course) => course.status === "published");
+
+  const admin = profile?.roles.some(role=>["admin","super_admin"].includes(role));
+  const links = [...navigation];
+  if (admin || profile?.roles.includes("instructor")) links.push({key:"studio",label:"Instructor studio",icon:GraduationCap});
+  if (admin) links.push({key:"members",label:"Members",icon:LibraryBig});
 
   function handleError(reason: unknown, setter: (message: string) => void) {
     if (reason instanceof ApiError && reason.status === 401) {
@@ -220,7 +226,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
     <aside className="cq-sidebar">
       <Brand />
       <nav aria-label="Learning workspace">
-        {navigation.map(({ key, label, icon: Icon }) => <button key={key} disabled={busy} aria-current={view === key && !selected ? "page" : undefined} className={"cq-nav-item " + (view === key ? "active" : "")} onClick={() => navigate(key)}><Icon size={20} /><span>{label}</span></button>)}
+        {links.map(({ key, label, icon: Icon }) => <button key={key} disabled={busy} aria-current={view === key && !selected ? "page" : undefined} className={"cq-nav-item " + (view === key ? "active" : "")} onClick={() => navigate(key)}><Icon size={20} /><span>{label}</span></button>)}
       </nav>
       <div className="cq-sidebar-bottom">
         <div className="cq-local-label"><span /> Local workspace</div>
@@ -230,11 +236,11 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
     </aside>
     <div className="cq-main">
       <header className="cq-topbar">
-        <span>{selected ? "Courses / " + selected.title : navigation.find((item) => item.key === view)?.label}</span>
+        <span>{selected ? "Courses / " + selected.title : links.find((item) => item.key === view)?.label}</span>
         <div className="cq-profile"><span className="cq-avatar">{profile?.first_name?.[0] ?? "L"}</span><div><strong>{profile ? profile.first_name + " " + profile.last_name : "Learner"}</strong><small>Local account</small></div></div>
       </header>
       <main className="cq-page">
-        {loading ? <div className="cq-loading" role="status"><LoaderCircle className="cq-spin" /> Loading your workspace…</div> : error ? <ErrorNotice message={error} onRetry={() => setRetry((old) => old + 1)} /> : selected ? <>
+        {loading ? <div className="cq-loading" role="status"><LoaderCircle className="cq-spin" /> Loading your workspace…</div> : error ? <ErrorNotice message={error} onRetry={() => setRetry((old) => old + 1)} /> : view==="studio" ? <Studio token={token} onChange={()=>setRetry(n=>n+1)}/> : view==="members" && profile ? <Members token={token} self={profile.id}/> : selected ? <>
           <button className="cq-back" disabled={busy} onClick={() => { setCourseId(null); setLessonId(null); setLessons(null); setDetail(null); }}><ArrowLeft size={18} /> Back to courses</button>
           <div className="cq-course-header">
             <p className="cq-eyebrow">{selected.category?.name ?? "Course"}</p>
@@ -244,6 +250,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
             {enrolled ? <div className="cq-course-progress"><Progress value={enrolled.progress_percent} /><strong>{enrolled.progress_percent}% complete</strong></div> : <div className="cq-enroll-area">{selected.price_minor === 0 ? <button className="cq-primary cq-fit" onClick={enroll} disabled={busy}>{busy ? "Enrolling…" : "Enroll for free"} <ArrowRight size={17} /></button> : <p className="cq-muted">{priceLabel(selected)} · Paid enrollment is not enabled in this preview.</p>}</div>}
           </div>
           {courseError && <ErrorNotice message={courseError} onRetry={() => lessonId !== null ? setLessonRetry((n) => n + 1) : setOutlineRetry((n) => n + 1)} />}
+          {enrolled && enrolled.progress_percent===100 && <FinalQuiz key={selected.id} token={token} id={selected.id}/>}
           <div className="cq-reader-layout">
             <section className="cq-outline" aria-label="Course lessons"><h2>Course content</h2>
               {lessons === null ? <p className="cq-muted">Loading lessons…</p> : lessons.length === 0 ? <p className="cq-muted">No published lessons yet.</p> : lessons.map((item, index) => {

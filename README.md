@@ -71,11 +71,31 @@ for reproducing the browser test.
 | `docs/prd/` | Product requirements and planned roadmap |
 | `docs/RELEASE_READINESS.md` | Remaining release blockers |
 
+## Instructor and administrator workspaces
+
+Run these commands from the Laravel directory after migrating and seeding.
+Each prints a fresh fictional account. Keep the generated passwords private.
+
+```sh
+php artisan coursiq:demo --role=instructor
+php artisan coursiq:demo --role=admin
+```
+
+Sign in as the instructor, open Instructor studio, create a draft with reading
+lessons and two-option questions, then publish it. Sign in as a student and
+enroll. After completing all lessons, pass the final quiz with at least 80%
+to print a local completion certificate. Retries are allowed. The first passing
+score and award identifier persist. The certificate has no external validation.
+For existing demo databases, rerun the demo command to populate sample quizzes.
+
+Administrators can search members, add student and instructor accounts, and
+suspend or reactivate other users. Use fictional data only.
+
 ## What's next
 
-- Instructor course authoring UI and administrative workflows.
+- Editing existing lessons and richer course administration.
 - Secure account activation and two-factor authentication.
-- Remaining resource authorization checks, validated assessments, and payment provider integration.
+- Remaining resource authorization checks, timed exams, and payment provider integration.
 - Dependency/license audit and production deployment configuration.
 - A public demo using only fictional learning data, after security review.
 

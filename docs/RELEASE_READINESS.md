@@ -34,7 +34,7 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 | Authorization | Course/lesson ownership, published visibility, enrollment checks and direct paid-enrollment denial are implemented for the learner path. Review all remaining modules, tenant roles, notes, assessments and payment flows before public hosting. |
 | Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
 | Installation/updating | Lock setup to a trusted operator, handle concurrency, and implement actual update verification/backup behavior. The current update manager records a result rather than proving an update occurred. |
-| Frontend | The local learner flow is implemented; instructor authoring, administration, assessment UI and broader accessibility checks remain. Verify the browser test in CI. |
+| Frontend | The local learner flow is implemented; studio draft creation, publishing, member administration and final quizzes are available locally. Existing-course editing, timed exams and broader accessibility checks remain. Verify the browser test in CI. |
 | Dependencies | Perform ecosystem vulnerability and license review of the frontend and a completed backend dependency tree. |
 | Source history | Continue the security review beyond the preliminary text-diff scan, including binaries, other refs, confidential data, and dependency vulnerabilities. Rotate any exposed secrets promptly. |
 | Licensing | Apache 2.0 selected by the project owner for the project code. Complete a third-party dependency and notice review before distributing a release; use the private reporting process in SECURITY.md. |

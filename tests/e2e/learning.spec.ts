@@ -57,3 +57,45 @@ test("local learner signs in, enrolls, reads, saves completion and sees persiste
   await expect(page.getByRole("button", { name: "Continue learning" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("instructor publishes a course, student earns a certificate and admin manages access",async({page})=>{
+  const {execFileSync}=await import("node:child_process");
+  async function enter(role:string){
+    const account=JSON.parse(execFileSync("php",["laravel/artisan","coursiq:demo","--role="+role,"--json"],{encoding:"utf8"}));
+    await page.goto("/");
+    await page.getByLabel("Email address").fill(account.email);
+    await page.getByLabel("Password").fill(account.password);
+    await page.getByRole("button",{name:"Sign in",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Welcome, Demo."})).toBeVisible();
+    return account.email;
+  }
+  const click=async(name:string)=>page.getByRole("button",{name,exact:true}).first().click();
+  await enter("instructor");
+  await click("Instructor studio");
+  await click("New course");
+  for(const [key,value] of Object.entries({"Course title":"Arithmetic workshop",Description:"Addition basics","Lesson title":"Counting pairs","Reading material":"Two pairs make four.","Question text":"Two plus two?","Option A":"Four","Option B":"Three"})){
+    await page.getByLabel(key,{exact:true}).fill(value);
+  }
+  await click("Save draft");
+  await click("Publish");
+  await expect(page.getByRole("button",{name:"Unpublish"})).toBeVisible();
+  await click("Sign out");
+  const email=await enter("student");
+  await click("Explore courses");
+  await page.getByLabel("Search courses").fill("Arithmetic workshop");
+  await click("View course");
+  await click("Enroll for free");
+  await expect(page.getByText("0% complete",{exact:true})).toBeVisible();
+  await page.getByRole("button",{name:/Counting pairs/}).click();
+  await click("Mark as complete");
+  await page.getByLabel("Four",{exact:true}).check();
+  await click("Submit quiz");
+  await expect(page.getByRole("heading",{name:"Certificate of completion"})).toBeVisible();
+  await click("Sign out");
+  await enter("admin");
+  await click("Members");
+  await page.getByLabel("Search members").fill(email);
+  await click("Suspend");
+  await click("Activate");
+  await expect(page.getByRole("button",{name:"Suspend",exact:true})).toBeVisible();
+});

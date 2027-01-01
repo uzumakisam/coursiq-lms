@@ -124,6 +124,10 @@ class TenantAdminController
             abort(403, 'Cross-tenant access is forbidden.');
         }
 
+        abort_if($request->user()->is($user), 403, 'You cannot change your own access.');
+        if ($request->validated('status') === 'suspended') {
+            $user->tokens()->delete();
+        }
         $user->forceFill([
             'status' => $request->validated('status'),
         ])->save();
