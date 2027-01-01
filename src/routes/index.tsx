@@ -36,7 +36,9 @@ function SignIn({ onLogin, sessionMessage }: { onLogin: (token: string) => void;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState(sessionMessage);
+  useEffect(() => { setHydrated(true); }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
@@ -69,12 +71,12 @@ function SignIn({ onLogin, sessionMessage }: { onLogin: (token: string) => void;
         <h2>Welcome to Coursiq</h2>
         <p className="cq-muted">Sign in to your local academy account.</p>
         {error && <ErrorNotice message={error} />}
-        <form onSubmit={submit} className="cq-form">
+        <form method="post" onSubmit={submit} className="cq-form">
           <label htmlFor="cq-email">Email address</label>
-          <input id="cq-email" type="email" autoComplete="username" placeholder="you@example.test" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <input id="cq-email" disabled={!hydrated || pending} type="email" autoComplete="username" placeholder="you@example.test" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label htmlFor="cq-password">Password</label>
-          <input id="cq-password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-          <button className="cq-primary" type="submit" disabled={pending}>{pending ? "Signing in…" : "Sign in"} <ArrowRight size={18} /></button>
+          <input id="cq-password" disabled={!hydrated || pending} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <button className="cq-primary" type="submit" disabled={!hydrated || pending}>{pending ? "Signing in…" : "Sign in"} <ArrowRight size={18} /></button>
         </form>
         <div className="cq-demo-note"><Terminal size={19} /><div><strong>First time here?</strong><p>From the Laravel directory, run <code>php artisan coursiq:demo</code> to generate a private local demo login.</p><a href={repository + "/blob/main/laravel/README.md"}>Setup instructions <ArrowRight size={13} /></a></div></div>
         <p className="cq-small">For local testing only. Do not enter real student information.</p>

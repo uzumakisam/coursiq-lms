@@ -4,12 +4,23 @@ test("local learner signs in, enrolls, reads, saves completion and sees persiste
   const email = process.env.COURSIQ_DEMO_EMAIL;
   const password = process.env.COURSIQ_DEMO_PASSWORD;
   if (!email || !password) throw new Error("Create a local demo account and supply COURSIQ_DEMO_EMAIL and COURSIQ_DEMO_PASSWORD.");
+  const probe = await page.request.get("/api/v1/me", { headers: { Accept: "application/json" } });
+  expect(probe.status(), "The Vite proxy must reach the authenticated Laravel API").toBe(401);
+  expect(probe.headers()["content-type"]).toContain("application/json");
+  page.on("response", (response) => {
+    const path = new URL(response.url()).pathname;
+    if (path.startsWith("/api/v1/")) console.info("API", response.request().method(), path, response.status());
+  });
+  page.on("pageerror", (error) => console.info("Browser exception type:", error.name));
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Welcome to Coursiq" })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeEnabled({ timeout: 20_000 });
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(password);
+  const loginResponse = page.waitForResponse((response) => new URL(response.url()).pathname === "/api/v1/auth/login");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welcome, Demo." })).toBeVisible();
+  expect((await loginResponse).status(), "Local login must succeed").toBe(200);
+  await expect(page.getByRole("heading", { name: "Welcome, Demo." })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Explore courses", exact: true }).first().click();
   await page.getByRole("textbox", { name: "Search courses" }).fill("Web Development");
   await expect(page.getByRole("heading", { name: "Web Development Foundations" })).toBeVisible();
@@ -31,10 +42,11 @@ test("local learner signs in, enrolls, reads, saves completion and sees persiste
   await expect(page.getByText("100% complete", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Welcome to Coursiq" })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeEnabled({ timeout: 20_000 });
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Welcome, Demo." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Welcome, Demo." })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "My learning" }).click();
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Web Development Foundations" })).toBeVisible();
