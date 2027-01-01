@@ -1,6 +1,6 @@
 # Coursiq LMS
 
-[![SDK checks](https://github.com/uzumakisam/skill-canvas-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/skill-canvas-lms/actions/workflows/sdk-check.yml)
+[![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
 
 Coursiq is an LMS development project centered on modular Laravel APIs for course
 management, authentication, roles, assessments, commerce, and multi-tenant
