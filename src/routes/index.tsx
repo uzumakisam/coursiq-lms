@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-const repository = "https://github.com/uzumakisam/skill-canvas-lms";
+const repository = "https://github.com/uzumakisam/coursiq-lms";
 
 export const Route = createFileRoute("/")({
   component: Index,
