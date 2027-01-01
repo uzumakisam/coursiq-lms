@@ -12,6 +12,8 @@ class LessonProgress extends Model
 {
     use HasFactory;
 
+    protected $table = 'lesson_progresses';
+
     /**
      * @var array<int, string>
      */

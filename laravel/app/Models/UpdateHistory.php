@@ -12,6 +12,8 @@ class UpdateHistory extends Model
 {
     use HasFactory;
 
+    protected $table = 'update_history';
+
     /**
      * @var array<int, string>
      */

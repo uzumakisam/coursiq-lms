@@ -11,6 +11,8 @@ class SystemMeta extends Model
 {
     use HasFactory;
 
+    protected $table = 'system_meta';
+
     /**
      * @var array<int, string>
      */

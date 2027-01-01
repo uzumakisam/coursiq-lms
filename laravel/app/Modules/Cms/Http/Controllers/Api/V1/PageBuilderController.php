@@ -144,7 +144,7 @@ class PageBuilderController
             ->max('version');
         $nextVersion = $latestVersion + 1;
 
-        DB::transaction(function () use ($request, $tenantId, $page, $nextVersion, $layout, $components): void {
+        DB::transaction(function () use ($request, $tenantId, $page, $nextVersion, $layout, $components, $revisionId): void {
             $restoredLayout = PageLayout::query()->create([
                 'tenant_id' => $tenantId,
                 'page_id' => $page->id,

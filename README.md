@@ -2,6 +2,7 @@
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Frontend build](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml)
+[![Laravel tests](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml)
 [![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
 
 Coursiq is an LMS development project centered on modular Laravel APIs for course
@@ -12,7 +13,7 @@ learning environments.
 
 The repository contains a Laravel implementation pack and an initial TanStack
 Start frontend with a project introduction and development-status page.
-The API pack still needs integration into a complete Laravel application.
+A local-only Laravel runtime integrates the API pack; security hardening and live deployment are still pending.
 An experimental, independently testable JavaScript SDK is included.
 
 ## Repository layout
@@ -22,7 +23,7 @@ An experimental, independently testable JavaScript SDK is included.
 | `laravel/app/` | Models, domain modules, actions, controllers, middleware |
 | `laravel/routes/api.php` | Versioned API route definitions |
 | `laravel/database/` | Migrations and seeders |
-| `laravel/tests/Feature/` | Existing Laravel feature-test source |
+| `laravel/tests/Feature/` | Laravel feature tests and runtime smoke tests |
 | `src/` | TanStack Start frontend scaffold |
 | `sdk/` | Read-only API client, CLI, TypeScript declarations and tests |
 | `docs/prd/` | Product requirements and planned roadmap |
@@ -51,10 +52,7 @@ The introductory page is a developer preview, not a functioning student or instr
 
 ## Backend integration
 
-See [Laravel implementation notes](laravel/README.md). The implementation pack
-must be integrated into a Laravel 12 project with Sanctum, proper provider
-registration, configuration, a database, and tests. No `composer.json`,
-`artisan`, or application bootstrap is present in this archive.
+See [local Laravel setup](laravel/README.md). GitHub Actions verifies migrations, route registration and 29 feature tests. The API runtime is intended only for local development with SQLite and fictional data. Do not expose it publicly: the existing legacy domain controls require further security review.
 
 ## Contributing and development
 
