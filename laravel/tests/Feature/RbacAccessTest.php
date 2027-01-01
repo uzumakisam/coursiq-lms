@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -17,8 +18,9 @@ class RbacAccessTest extends TestCase
 
     public function test_non_admin_cannot_access_admin_role_endpoint(): void
     {
+        $tenant = $this->createTenant('student');
         $studentRole = Role::query()->create([
-            'tenant_id' => 1,
+            'tenant_id' => $tenant->id,
             'name' => 'Student',
             'slug' => 'student',
             'description' => null,
@@ -26,7 +28,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $user = User::query()->create([
-            'tenant_id' => 1,
+            'tenant_id' => $tenant->id,
             'first_name' => 'Stu',
             'last_name' => 'Dent',
             'email' => 'student@example.com',
@@ -44,6 +46,8 @@ class RbacAccessTest extends TestCase
 
     public function test_admin_cannot_assign_roles_across_tenants(): void
     {
+        $tenant = $this->createTenant('admin');
+        $otherTenant = $this->createTenant('other');
         $permission = Permission::query()->create([
             'module' => 'roles',
             'action' => 'manage',
@@ -52,7 +56,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $adminRole = Role::query()->create([
-            'tenant_id' => 1,
+            'tenant_id' => $tenant->id,
             'name' => 'Admin',
             'slug' => 'admin',
             'description' => null,
@@ -61,7 +65,7 @@ class RbacAccessTest extends TestCase
         $adminRole->permissions()->sync([$permission->id]);
 
         $assignRole = Role::query()->create([
-            'tenant_id' => 1,
+            'tenant_id' => $tenant->id,
             'name' => 'Instructor',
             'slug' => 'instructor',
             'description' => null,
@@ -69,7 +73,7 @@ class RbacAccessTest extends TestCase
         ]);
 
         $admin = User::query()->create([
-            'tenant_id' => 1,
+            'tenant_id' => $tenant->id,
             'first_name' => 'Ad',
             'last_name' => 'Min',
             'email' => 'admin@example.com',
@@ -81,7 +85,7 @@ class RbacAccessTest extends TestCase
         $admin->roles()->sync([$adminRole->id]);
 
         $otherTenantUser = User::query()->create([
-            'tenant_id' => 2,
+            'tenant_id' => $otherTenant->id,
             'first_name' => 'Other',
             'last_name' => 'Tenant',
             'email' => 'other@example.com',
@@ -98,5 +102,15 @@ class RbacAccessTest extends TestCase
         ])->assertForbidden();
 
         $this->assertCount(0, $otherTenantUser->roles()->get());
+    }
+
+    private function createTenant(string $slug): Tenant
+    {
+        return Tenant::query()->create([
+            'name' => ucfirst($slug).' tenant',
+            'slug' => $slug,
+            'billing_email' => $slug.'@example.com',
+            'status' => 'active',
+        ]);
     }
 }
