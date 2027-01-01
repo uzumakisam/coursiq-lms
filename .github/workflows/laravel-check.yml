@@ -1,0 +1,44 @@
+name: Laravel tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feature-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: laravel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, dom, xml, curl
+          coverage: none
+          tools: composer:v2
+      - name: Prepare local configuration
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Generate local application key
+        run: php artisan key:generate
+      - name: Verify migrations and seeders
+        run: php artisan migrate --seed --force
+      - name: Verify API route registration
+        run: php artisan route:list --path=api/v1
+      - name: Run Laravel feature tests
+        run: composer test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laravel-composer-lock
+          path: laravel/composer.lock
+          retention-days: 7

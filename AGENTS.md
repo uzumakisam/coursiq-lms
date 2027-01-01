@@ -5,8 +5,8 @@ push or rewrite commits. Keep the main branch in a working state and use
 focused pull requests for new work.
 
 Run the SDK checks and frontend build before merging relevant changes. The
-Laravel directory is not a complete deployable application; do not claim
-that its tests were executed unless an integrated Laravel runtime was used.
+Laravel runtime is restricted to local development and tests; do not claim
+production readiness or successful tests without CI evidence.
 
 The inherited Vite build uses a Lovable adapter. Its removal requires a
 verified standalone migration; do not change dependency versions or remove

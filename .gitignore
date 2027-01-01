@@ -42,3 +42,8 @@ laravel/bootstrap/cache/*.php
 auth.json
 *.pem
 *.key
+
+# Laravel local database and test caches
+laravel/database/*.sqlite*
+laravel/.phpunit.cache/
+laravel/.phpunit.result.cache

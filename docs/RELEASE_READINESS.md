@@ -8,7 +8,7 @@
   that every route runs or is correctly authorized.
 - 18 Laravel feature-test files, not executed in this environment.
 - The original TanStack Start home route was a placeholder; a developer introduction now replaces it.
-- No complete Laravel bootstrap, Composer manifest or Artisan entry point.
+- The original archive lacked a Laravel bootstrap, Composer manifest and Artisan entry point; this milestone adds them for local-only development.
 - A preliminary filename and known credential-pattern scan of the extracted
   source showed no matches for the checked high-specificity secret patterns.
   The subsequent historical-diff scan is described below.
@@ -29,7 +29,7 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 
 | Area | Finding / next step |
 |---|---|
-| Laravel runtime | Integrate in a real application, configure database, auth and providers; run migrations and feature tests. |
+| Laravel runtime | Local-only Laravel 12 bootstrap, SQLite migration and CI test setup added. Verify all tests and commit the resolved Composer lock before claiming a reproducible release. |
 | Authentication | Real TOTP verification and verified session/token state are unfinished. Do not expose the placeholder 2FA controller. Review token expiry and account verification. |
 | Authorization | Review tenant-scoped and resource-scoped course/lesson access, including instructor ownership, unpublished content and paid enrollment restrictions. Tenant membership alone is not sufficient. |
 | Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
