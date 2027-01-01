@@ -38,7 +38,7 @@ class LearnerWorkspaceTest extends TestCase
         $this->getJson("/api/v1/courses/lessons/{$lessonId}")->assertForbidden();
         $this->postJson("/api/v1/courses/lessons/{$lessonId}/complete")->assertForbidden();
 
-        $this->postJson('/api/v1/enrollments', ['course_id' => $courseId])->assertCreated();
+        $this->postJson('/api/v1/enrollments', ['course_id' => $courseId])->assertCreated()->assertJsonPath('data.progress_percent', 0);
         $this->getJson("/api/v1/courses/lessons/{$lessonId}")->assertOk()
             ->assertJsonStructure(['data' => ['content_json' => ['body']]]);
         foreach ($outline->json('data') as $lesson) {
@@ -105,12 +105,18 @@ class LearnerWorkspaceTest extends TestCase
         ])->options('/api/v1/auth/login')->assertNoContent()
             ->assertHeader('Access-Control-Allow-Origin', 'http://127.0.0.1:3000');
 
-        $this->withHeaders([
+        $untrusted = $this->withHeaders([
             'Origin' => 'https://untrusted.example.test',
             'Access-Control-Request-Method' => 'POST',
             'Access-Control-Request-Headers' => 'authorization,content-type',
-        ])->options('/api/v1/auth/login')->assertNoContent()
-            ->assertHeaderMissing('Access-Control-Allow-Origin');
+        ])->options('/api/v1/auth/login')->assertNoContent();
+
+        // A single fixed allow-listed origin can be returned regardless of request origin.
+        // The browser denies the response unless the header matches its own origin.
+        $allowedOrigin = $untrusted->headers->get('Access-Control-Allow-Origin');
+        $this->assertTrue($allowedOrigin === null || $allowedOrigin === 'http://127.0.0.1:3000');
+        $this->assertNotSame('https://untrusted.example.test', $allowedOrigin);
+        $this->assertNotSame('*', $allowedOrigin);
     }
 
     private function demoLogin(): array

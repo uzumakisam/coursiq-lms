@@ -59,6 +59,6 @@ class EnrollmentController
 
         abort_if((int) $enrollment->tenant_id !== $tenantId || $enrollment->status === 'canceled', 403, 'This enrollment is not available.');
 
-        return response()->json(['success' => true, 'data' => $enrollment], $enrollment->wasRecentlyCreated ? 201 : 200);
+        return response()->json(['success' => true, 'data' => $enrollment->fresh()], $enrollment->wasRecentlyCreated ? 201 : 200);
     }
 }
