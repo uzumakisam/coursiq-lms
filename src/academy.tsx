@@ -19,7 +19,7 @@ function useRows<T>(token:string,path:string) {
     finally {setBusy(false)}
   }
   useEffect(()=>{void refresh()},[token,path]);
-  return {rows,busy,refresh,notice:<>{error && <div className="cq-error" role="alert">{error}<button onClick={()=>refresh()}>Reload</button></>}{busy && <p role="status">Updating…</p>}</>};
+  return {rows,busy,refresh,notice:<>{error && <div className="cq-error" role="alert">{error}<button onClick={()=>refresh()}>Reload</button></div>}{busy && <p role="status">Updating…</p>}</>};
 }
 
 export function Studio({token,onChange}:Props & {onChange:()=>void}){
