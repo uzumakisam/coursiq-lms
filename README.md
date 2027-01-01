@@ -23,7 +23,7 @@ An experimental, independently testable JavaScript SDK is included.
 | `laravel/app/` | Models, domain modules, actions, controllers, middleware |
 | `laravel/routes/api.php` | Versioned API route definitions |
 | `laravel/database/` | Migrations and seeders |
-| `laravel/tests/Feature/` | Existing Laravel feature-test source |
+| `laravel/tests/Feature/` | Laravel feature tests and runtime smoke tests |
 | `src/` | TanStack Start frontend scaffold |
 | `sdk/` | Read-only API client, CLI, TypeScript declarations and tests |
 | `docs/prd/` | Product requirements and planned roadmap |
@@ -52,7 +52,7 @@ The introductory page is a developer preview, not a functioning student or instr
 
 ## Backend integration
 
-See [local Laravel setup](laravel/README.md). The API runtime is intended only for local development with SQLite and fictional data. Do not expose it publicly: the existing legacy domain controls require further security review.
+See [local Laravel setup](laravel/README.md). GitHub Actions verifies migrations, route registration and 29 feature tests. The API runtime is intended only for local development with SQLite and fictional data. Do not expose it publicly: the existing legacy domain controls require further security review.
 
 ## Contributing and development
 

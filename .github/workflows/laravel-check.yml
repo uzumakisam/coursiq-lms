@@ -27,6 +27,8 @@ jobs:
         run: |
           cp .env.example .env
           touch database/database.sqlite
+      - name: Validate Composer manifest and lock
+        run: composer validate --no-check-publish
       - name: Install Composer dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: Generate local application key
@@ -37,8 +39,3 @@ jobs:
         run: php artisan route:list --path=api/v1
       - name: Run Laravel feature tests
         run: composer test
-      - uses: actions/upload-artifact@v4
-        with:
-          name: laravel-composer-lock
-          path: laravel/composer.lock
-          retention-days: 7

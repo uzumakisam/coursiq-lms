@@ -6,7 +6,7 @@
 - 36 PHP controller files, 43 model files, 48 migration files.
 - 93 explicit HTTP route declarations; a count of definitions is not evidence
   that every route runs or is correctly authorized.
-- 18 Laravel feature-test files, not executed in this environment.
+- 18 inherited Laravel feature-test files, plus a new runtime smoke-test file. GitHub Actions executed 29 tests with 158 assertions successfully on the runtime fix branch.
 - The original TanStack Start home route was a placeholder; a developer introduction now replaces it.
 - The original archive lacked a Laravel bootstrap, Composer manifest and Artisan entry point; this milestone adds them for local-only development.
 - A preliminary filename and known credential-pattern scan of the extracted
@@ -29,7 +29,7 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 
 | Area | Finding / next step |
 |---|---|
-| Laravel runtime | Local-only Laravel 12 bootstrap, SQLite migration and CI test setup added. Verify all tests and commit the resolved Composer lock before claiming a reproducible release. |
+| Laravel runtime | Local-only Laravel 12 bootstrap, SQLite migration and CI test setup added. The resolved Composer lock was generated in a passing CI run; the dependency tree is pinned. Public deployment remains blocked by the following security and product gaps. |
 | Authentication | Real TOTP verification and verified session/token state are unfinished. Do not expose the placeholder 2FA controller. Review token expiry and account verification. |
 | Authorization | Review tenant-scoped and resource-scoped course/lesson access, including instructor ownership, unpublished content and paid enrollment restrictions. Tenant membership alone is not sufficient. |
 | Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
@@ -41,7 +41,7 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 
 ## Suggested release milestones
 
-1. Complete a reproducible local runtime and test setup.
+1. Local runtime and test setup implemented; review dependency audit and verify a clean install from the committed lock.
 2. Demonstrate secure course catalog, enrollment and lesson reading.
 3. Publish a truthful technical preview tagged from the actual tested commit.
 4. Document actual usage, solicit feedback and maintain the project.
