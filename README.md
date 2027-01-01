@@ -1,5 +1,7 @@
 # Coursiq LMS
 
+[![SDK checks](https://github.com/uzumakisam/skill-canvas-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/skill-canvas-lms/actions/workflows/sdk-check.yml)
+
 Coursiq is an LMS development project centered on modular Laravel APIs for course
 management, authentication, roles, assessments, commerce, and multi-tenant
 learning environments.
@@ -7,7 +9,7 @@ learning environments.
 **Status: pre-release implementation pack, not a production-ready application.**
 
 The repository contains a Laravel implementation pack and an initial TanStack
-Start frontend scaffold; the frontend home page has not yet been implemented.
+Start frontend with a project introduction and development-status page.
 The API pack still needs integration into a complete Laravel application.
 An experimental, independently testable JavaScript SDK is included.
 
@@ -43,7 +45,7 @@ secured Laravel instance. The tests do not require live credentials or a databas
 
 The original frontend uses Bun and a lockfile. Install its dependencies with
 `bun install --frozen-lockfile`, then start the development server with `bun run dev`.
-This is a scaffold, not an existing student or instructor application. Frontend
+The introductory page is a developer preview, not a functioning student or instructor application. Frontend
 build and runtime have not been verified as part of the SDK development work.
 
 ## Backend integration
@@ -56,8 +58,14 @@ registration, configuration, a database, and tests. No `composer.json`,
 ## Contributing and development
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and
-[release readiness](docs/RELEASE_READINESS.md). Do not rewrite published history
-or remove Lovable sync metadata when integrating this update.
+[release readiness](docs/RELEASE_READINESS.md). Development is managed through GitHub;
+no Lovable account is required to commit or review changes. The inherited Vite
+configuration still uses the Lovable build plugin until a standalone build migration
+can be verified. Preserve published Git history.
+
+## Security
+
+Report sensitive issues privately; see [SECURITY.md](SECURITY.md). Do not deploy this implementation pack with production student data.
 
 ## License
 

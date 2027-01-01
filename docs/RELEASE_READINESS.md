@@ -7,7 +7,7 @@
 - 93 explicit HTTP route declarations; a count of definitions is not evidence
   that every route runs or is correctly authorized.
 - 18 Laravel feature-test files, not executed in this environment.
-- TanStack Start home route is a placeholder.
+- The original TanStack Start home route was a placeholder; a developer introduction now replaces it.
 - No complete Laravel bootstrap, Composer manifest or Artisan entry point.
 - A preliminary filename and known credential-pattern scan of the extracted
   source showed no matches for the checked high-specificity secret patterns.
@@ -18,7 +18,7 @@
 - Experimental read-only SDK for 11 existing API endpoints.
 - Node CLI and TypeScript declarations.
 - Local mock and real loopback HTTP tests (no Laravel dependency).
-- GitHub Actions SDK syntax/test workflow (configured, not yet run on GitHub).
+- GitHub Actions SDK syntax/test workflow (initial run succeeded).
 - Local secret ignore patterns and root documentation.
 
 ## Blocking issues before public hosting or real data
@@ -30,9 +30,9 @@
 | Authorization | Review tenant-scoped and resource-scoped course/lesson access, including instructor ownership, unpublished content and paid enrollment restrictions. Tenant membership alone is not sufficient. |
 | Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
 | Installation/updating | Lock setup to a trusted operator, handle concurrency, and implement actual update verification/backup behavior. The current update manager records a result rather than proving an update occurred. |
-| Frontend | Replace the initial placeholder with accessible, integrated course and dashboard screens. |
+| Frontend | The development-status introduction is not a course or dashboard UI. Build accessible screens tied to secured APIs. |
 | Dependencies | Perform ecosystem vulnerability and license review of the frontend and a completed backend dependency tree. |
-| Source history | Audit the full Git history for credentials and confidential material before changing visibility; keep the authentic history, and rotate any secrets found. |
+| Source history | Audit the full Git history for credentials and confidential material; the repository is currently public. Rotate any exposed secrets promptly. |
 | Licensing | Original requirements describe commercial/premium editions. Decide which code may be open sourced, select a license, verify third-party rights, and set a private security-reporting channel. |
 
 ## Suggested release milestones
