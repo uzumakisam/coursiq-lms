@@ -204,3 +204,11 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/apply', [UpdateManagerController::class, 'apply']);
         });
 });
+
+Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensure.2fa.passed'])
+    ->prefix('v1/academy')->controller(\App\Http\Controllers\AcademyController::class)->group(function () {
+        Route::get('/studio', 'studio')->middleware('can:courses.publish');
+        Route::post('/studio', 'save')->middleware('can:courses.publish');
+        Route::get('/{course}/final', 'finalQuiz');
+        Route::post('/{course}/final', 'finalQuiz')->middleware('throttle:12,1');
+    });

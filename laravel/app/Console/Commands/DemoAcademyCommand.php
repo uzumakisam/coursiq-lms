@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
 
 final class DemoAcademyCommand extends Command
 {
-    protected $signature = 'coursiq:demo {--json : Print the newly created demo login as JSON}';
+    protected $signature = 'coursiq:demo {--role=student : student, instructor or admin} {--json : Print the newly created demo login as JSON}';
 
     protected $description = 'Create fictional courses and a fresh learner account in the local development database';
 
@@ -29,7 +29,11 @@ final class DemoAcademyCommand extends Command
             return self::FAILURE;
         }
 
-        $login = DB::transaction(function (): array {
+        $kind = $this->option('role');
+        if (! in_array($kind, ['student', 'instructor', 'admin'], true)) {
+            return self::FAILURE;
+        }
+        $login = DB::transaction(function () use ($kind): array {
             $tenant = Tenant::query()->firstOrCreate(['slug' => 'coursiq-demo-academy'], [
                 'name' => 'Coursiq Demo Academy',
                 'status' => 'active',
@@ -128,6 +132,16 @@ final class DemoAcademyCommand extends Command
                 }
             }
 
+            $checks = [
+                'web-development-foundations' => ['Which language controls page presentation?', ['HTML', 'CSS'], 1],
+                'python-everyday-automation' => ['Which Python structure associates keys with values?', ['Dictionary', 'List'], 0],
+                'git-open-source-essentials' => ['Which action invites review before merging?', ['Deleting a branch', 'Opening a pull request'], 1],
+            ];
+            foreach ($checks as $slug => [$prompt, $options, $correct]) {
+                $id = Course::where('tenant_id', $tenant->id)->where('slug', $slug)->firstOrFail()->id;
+                DB::table('course_finals')->insertOrIgnore(['course_id' => $id, 'questions' => json_encode([compact('prompt', 'options', 'correct')], JSON_THROW_ON_ERROR)]);
+            }
+
             $password = Str::random(32);
             $email = 'learner-'.Str::lower(Str::random(12)).'@example.test';
             $learner = User::query()->create([
@@ -146,6 +160,9 @@ final class DemoAcademyCommand extends Command
             if ($role->permissions()->exists()) {
                 throw new \RuntimeException('The demo student role has unexpected permissions.');
             }
+            if ($kind !== 'student') {
+                $role = Role::whereNull('tenant_id')->where('slug', $kind)->firstOrFail();
+            }
             $learner->roles()->sync([$role->id]);
 
             return ['email' => $email, 'password' => $password];
@@ -154,7 +171,7 @@ final class DemoAcademyCommand extends Command
         if ($this->option('json')) {
             $this->line(json_encode($login, JSON_THROW_ON_ERROR));
         } else {
-            $this->info('Created a fictional learner in the local demo academy.');
+            $this->info('Created a fictional account in the local demo academy.');
             $this->line('Email: '.$login['email']);
             $this->line('Password: '.$login['password']);
             $this->warn('Local demo credentials only. Do not share this terminal output or use these credentials outside your local environment.');

@@ -197,3 +197,12 @@
   .cq-course-progress { align-items: flex-start; flex-direction: column; gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { .cq-spin { animation: none; } }
+.academy {padding:clamp(16px,3vw,32px);background:white;border:1px solid var(--cq-border);border-radius:16px;margin-bottom:22px;overflow-wrap:anywhere}
+.academy h1,.academy h2,.academy legend,.academy summary{font-weight:700;letter-spacing:-.025em}
+.academy h1{font-size:29px}.academy h2{font-size:22px;margin-top:18px}
+.academy p{color:#56647c;margin:6px 0 15px}.academy summary{cursor:pointer;color:var(--cq-indigo);margin:16px 0}
+.academy label{display:block;margin:10px 0}.academy fieldset{min-width:0;border:1px solid #dce1ed;padding:14px;border-radius:12px;margin:18px 0}
+.academy input:not([type=radio]),.academy textarea,.academy select{display:block;border:1px solid #ced6e5;border-radius:8px;padding:11px;width:100%;margin:6px 0;color:#182338;background:#fff;font-weight:400}
+.academy textarea{min-height:110px}.academy button{margin:6px 14px 6px 0}.academy-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:15px 0;border-bottom:1px solid #e5e8ee}
+.academy-row p{font-size:13px;margin:4px 0}.award{border:5px double #554cbb;text-align:center;padding:40px 15px;margin-bottom:15px}
+@media print{body:has(.award) *{visibility:hidden}.award,.award *{visibility:visible!important}.award{position:absolute;top:10mm;left:5%;width:90%}}

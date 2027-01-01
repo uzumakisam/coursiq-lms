@@ -15,7 +15,7 @@ local learner preview, not a production service.
 ## Suggested initial contributions
 
 - Improve the local runtime, including clean-install and API integration tests.
-- Build an instructor authoring workspace and extend the browser tests.
+- Extend instructor editing and browser tests.
 - Review role, resource and enrollment authorization.
 - Implement real two-factor verification.
 - Add learner accessibility and assessment features.
@@ -33,7 +33,7 @@ to submit. Preserve applicable third-party copyright and license notices.
 
 ## Browser test
 
-Start with a fresh local SQLite demo account and Laravel running at
+Use a disposable SQLite database with migrations and seeders applied. Start with a fresh local SQLite demo account and Laravel running at
 http://127.0.0.1:8000. Set `COURSIQ_DEMO_EMAIL` and
 `COURSIQ_DEMO_PASSWORD` in your local shell (do not commit credentials), then
 run `bunx playwright install chromium` and `bun run test:e2e`.
