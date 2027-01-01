@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -22,3 +22,49 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Build frontend
         run: bun run build
+      - name: Type-check frontend
+        run: bunx tsc --noEmit
+      - name: Install browser
+        run: bunx playwright install --with-deps chromium
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, dom, xml, curl
+          coverage: none
+          tools: composer:v2
+      - name: Prepare local test API
+        working-directory: laravel
+        run: |
+          cp .env.example .env
+          touch database/database.sqlite
+          composer install --no-interaction --prefer-dist --no-progress
+          php artisan key:generate
+          php artisan migrate --seed --force
+      - name: Verify learner flow in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd laravel
+          LOGIN="$(php artisan coursiq:demo --json)"
+          COURSIQ_DEMO_EMAIL="$(jq -r .email <<<"$LOGIN")"
+          COURSIQ_DEMO_PASSWORD="$(jq -r .password <<<"$LOGIN")"
+          echo "::add-mask::$COURSIQ_DEMO_PASSWORD"
+          export COURSIQ_DEMO_EMAIL COURSIQ_DEMO_PASSWORD
+          php artisan serve --host=127.0.0.1 --port=8000 > /tmp/coursiq-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/up >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/up >/dev/null
+          STATUS="$(curl -sS -o /tmp/coursiq-api-probe.json -w '%{http_code}' -H 'Accept: application/json' -H 'Origin: http://127.0.0.1:3000' http://127.0.0.1:8000/api/v1/me)"
+          echo "Laravel direct HTTP auth probe: $STATUS"
+          if [ "$STATUS" != "401" ]; then
+            # This probe is unauthenticated; print only its generic status message and server error class.
+            jq -r '.message // "No JSON error message"' /tmp/coursiq-api-probe.json || true
+            grep -oE '[A-Za-z]+Exception' storage/logs/laravel.log 2>/dev/null | tail -n 5 || true
+            exit 1
+          fi
+          cd ..
+          bun run test:e2e

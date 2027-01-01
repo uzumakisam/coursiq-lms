@@ -7,7 +7,7 @@
 - 93 explicit HTTP route declarations; a count of definitions is not evidence
   that every route runs or is correctly authorized.
 - 18 inherited Laravel feature-test files, plus a new runtime smoke-test file. GitHub Actions executed 29 tests with 158 assertions successfully on the runtime fix branch.
-- The original TanStack Start home route was a placeholder; a developer introduction now replaces it.
+- The original TanStack Start home route was a placeholder. The local learner workspace now implements sign-in, catalog, free enrollment, lesson reading and saved progress.
 - The original archive lacked a Laravel bootstrap, Composer manifest and Artisan entry point; this milestone adds them for local-only development.
 - A preliminary filename and known credential-pattern scan of the extracted
   source showed no matches for the checked high-specificity secret patterns.
@@ -31,10 +31,10 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 |---|---|
 | Laravel runtime | Local-only Laravel 12 bootstrap, SQLite migration and CI test setup added. The resolved Composer lock was generated in a passing CI run; the dependency tree is pinned. Public deployment remains blocked by the following security and product gaps. |
 | Authentication | Real TOTP verification and verified session/token state are unfinished. Do not expose the placeholder 2FA controller. Review token expiry and account verification. |
-| Authorization | Review tenant-scoped and resource-scoped course/lesson access, including instructor ownership, unpublished content and paid enrollment restrictions. Tenant membership alone is not sufficient. |
+| Authorization | Course/lesson ownership, published visibility, enrollment checks and direct paid-enrollment denial are implemented for the learner path. Review all remaining modules, tenant roles, notes, assessments and payment flows before public hosting. |
 | Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
 | Installation/updating | Lock setup to a trusted operator, handle concurrency, and implement actual update verification/backup behavior. The current update manager records a result rather than proving an update occurred. |
-| Frontend | The development-status introduction is not a course or dashboard UI. Build accessible screens tied to secured APIs. |
+| Frontend | The local learner flow is implemented; instructor authoring, administration, assessment UI and broader accessibility checks remain. Verify the browser test in CI. |
 | Dependencies | Perform ecosystem vulnerability and license review of the frontend and a completed backend dependency tree. |
 | Source history | Continue the security review beyond the preliminary text-diff scan, including binaries, other refs, confidential data, and dependency vulnerabilities. Rotate any exposed secrets promptly. |
 | Licensing | Apache 2.0 selected by the project owner for the project code. Complete a third-party dependency and notice review before distributing a release; use the private reporting process in SECURITY.md. |
@@ -42,7 +42,7 @@ Reviewed the available text diffs for 165 main-branch commits and 5 branding-bra
 ## Suggested release milestones
 
 1. Local runtime and test setup implemented; review dependency audit and verify a clean install from the committed lock.
-2. Demonstrate secure course catalog, enrollment and lesson reading.
+2. Verify the local free-course learner path end to end; complete broader authorization before public hosting.
 3. Publish a truthful technical preview tagged from the actual tested commit.
 4. Document actual usage, solicit feedback and maintain the project.
 5. Consider applying for open-source programs based on genuine public activity

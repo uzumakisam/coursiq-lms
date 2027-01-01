@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Modules\Courses\Http\Requests\CreateCourseRequest;
 use App\Modules\Courses\Http\Requests\UpdateCourseRequest;
+use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,10 +16,19 @@ class CourseController
 {
     public function index(Request $request): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
+        $tenantId = CourseAccess::tenantId($request);
         $courses = Course::query()
             ->where('tenant_id', $tenantId)
-            ->with(['instructor:id,first_name,last_name,email', 'category:id,name,slug', 'tags:id,name,slug'])
+            ->when(! $request->user()->can('roles.manage') || ! $request->user()->can('courses.publish'), function ($query) use ($request): void {
+                $query->where(function ($visible) use ($request): void {
+                    $visible->where('status', 'published');
+                    if ($request->user()->can('courses.publish')) {
+                        $visible->orWhere('instructor_id', $request->user()->id);
+                    }
+                });
+            })
+            ->with(['instructor:id,first_name,last_name', 'category:id,name,slug', 'tags:id,name,slug'])
+            ->withCount(['lessons as published_lessons_count' => fn ($query) => $query->where('is_published', true)])
             ->latest('id')
             ->get();
 
@@ -27,7 +37,7 @@ class CourseController
 
     public function store(CreateCourseRequest $request): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
+        $tenantId = CourseAccess::tenantId($request);
         $categoryId = $request->validated('category_id');
         if ($categoryId !== null) {
             $category = Category::query()->findOrFail((int) $categoryId);
@@ -56,22 +66,22 @@ class CourseController
 
     public function show(Request $request, Course $course): JsonResponse
     {
-        $this->assertSameTenant($request, $course->tenant_id);
+        CourseAccess::assertReadable($request, $course);
 
         return response()->json([
             'success' => true,
             'data' => $course->load([
-                'instructor:id,first_name,last_name,email',
+                'instructor:id,first_name,last_name',
                 'category:id,name,slug',
                 'tags:id,name,slug',
-                'exams',
+                'exams' => fn ($query) => $query->where('is_published', true),
             ]),
         ]);
     }
 
     public function update(UpdateCourseRequest $request, Course $course): JsonResponse
     {
-        $this->assertSameTenant($request, $course->tenant_id);
+        CourseAccess::assertManaged($request, $course);
 
         $payload = $request->validated();
 
@@ -94,13 +104,5 @@ class CourseController
         $course->fill($payload)->save();
 
         return response()->json(['success' => true, 'data' => $course->fresh()->load(['category:id,name,slug', 'tags:id,name,slug'])]);
-    }
-
-    private function assertSameTenant(Request $request, int $resourceTenantId): void
-    {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== $resourceTenantId) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
     }
 }

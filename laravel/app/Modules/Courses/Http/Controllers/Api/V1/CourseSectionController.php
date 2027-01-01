@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CourseSection;
 use App\Modules\Courses\Http\Requests\CreateSectionRequest;
 use App\Modules\Courses\Http\Requests\UpdateSectionRequest;
+use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,12 +16,18 @@ class CourseSectionController
 {
     public function index(Request $request, Course $course): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertReadable($request, $course);
 
         $sections = CourseSection::query()
             ->where('tenant_id', $course->tenant_id)
             ->where('course_id', $course->id)
-            ->with(['lessons' => fn ($query) => $query->orderBy('sort_order')])
+            ->with(['lessons' => function ($query) use ($request, $course): void {
+                $query->where('tenant_id', $course->tenant_id)->orderBy('sort_order')->orderBy('id');
+                if (! CourseAccess::manages($request, $course)) {
+                    $query->where('is_published', true)
+                        ->select(['id', 'tenant_id', 'course_id', 'section_id', 'title', 'slug', 'type', 'duration_minutes', 'sort_order', 'is_free_preview', 'is_published']);
+                }
+            }])
             ->orderBy('sort_order')
             ->get();
 
@@ -29,7 +36,7 @@ class CourseSectionController
 
     public function store(CreateSectionRequest $request, Course $course): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertManaged($request, $course);
 
         $section = CourseSection::query()->create([
             'tenant_id' => $course->tenant_id,
@@ -43,7 +50,7 @@ class CourseSectionController
 
     public function update(UpdateSectionRequest $request, Course $course, CourseSection $section): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertManaged($request, $course);
         $this->assertSectionScope($course, $section);
 
         $section->fill($request->validated())->save();
@@ -53,20 +60,12 @@ class CourseSectionController
 
     public function destroy(Request $request, Course $course, CourseSection $section): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertManaged($request, $course);
         $this->assertSectionScope($course, $section);
 
         $section->delete();
 
         return response()->json(['success' => true, 'message' => 'Section deleted successfully']);
-    }
-
-    private function assertCourseScope(Request $request, Course $course): void
-    {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $course->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
     }
 
     private function assertSectionScope(Course $course, CourseSection $section): void

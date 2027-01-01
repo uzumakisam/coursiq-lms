@@ -79,7 +79,7 @@ class Enrollment extends Model
         $progress = (int) round(($completedLessons / $totalLessons) * 100);
         $this->forceFill([
             'progress_percent' => $progress,
-            'completed_at' => $progress >= 100 ? now() : null,
+            'completed_at' => $progress >= 100 ? ($this->completed_at ?? now()) : null,
         ])->save();
     }
 }
