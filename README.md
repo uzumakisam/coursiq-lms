@@ -1,5 +1,6 @@
 # Coursiq LMS
 
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
 
 Coursiq is an LMS development project centered on modular Laravel APIs for course
@@ -69,6 +70,6 @@ Report sensitive issues privately; see [SECURITY.md](SECURITY.md). Do not deploy
 
 ## License
 
-No project-wide license has been selected in this archive. Do not assume that
-this source may be redistributed. The project owner should review ownership
-and third-party terms before publishing and choose an appropriate license.
+Coursiq LMS project code is licensed under the [Apache License, Version 2.0](LICENSE).
+Third-party dependencies and incorporated materials retain their own applicable licenses and notices.
+The license is not a statement of production readiness or a warranty.

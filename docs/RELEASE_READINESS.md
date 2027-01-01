@@ -33,7 +33,7 @@
 | Frontend | The development-status introduction is not a course or dashboard UI. Build accessible screens tied to secured APIs. |
 | Dependencies | Perform ecosystem vulnerability and license review of the frontend and a completed backend dependency tree. |
 | Source history | Audit the full Git history for credentials and confidential material; the repository is currently public. Rotate any exposed secrets promptly. |
-| Licensing | Original requirements describe commercial/premium editions. Decide which code may be open sourced, select a license, verify third-party rights, and set a private security-reporting channel. |
+| Licensing | Apache 2.0 selected by the project owner for the project code. Complete a third-party dependency and notice review before distributing a release; use the private reporting process in SECURITY.md. |
 
 ## Suggested release milestones
 
