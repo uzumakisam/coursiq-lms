@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CourseLesson;
 use App\Models\CourseSection;
 use App\Modules\Courses\Http\Requests\ReorderCurriculumRequest;
+use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
@@ -15,10 +16,8 @@ class CurriculumController
 {
     public function reorder(ReorderCurriculumRequest $request, Course $course): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ((int) $course->tenant_id !== $tenantId) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        CourseAccess::assertManaged($request, $course);
+        $tenantId = CourseAccess::tenantId($request);
 
         $sections = $request->validated('sections', []);
         $lessons = $request->validated('lessons', []);

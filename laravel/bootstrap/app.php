@@ -12,6 +12,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
+    ->withCommands([\App\Console\Commands\DemoAcademyCommand::class])
     ->withRouting(
         api: __DIR__.'/../routes/api.php',
         health: '/up',

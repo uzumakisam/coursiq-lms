@@ -8,9 +8,11 @@ use App\Models\Course;
 use App\Models\CourseLesson;
 use App\Models\CourseSection;
 use App\Models\Enrollment;
+use Illuminate\Support\Facades\DB;
 use App\Models\LessonProgress;
 use App\Modules\Courses\Http\Requests\CreateLessonRequest;
 use App\Modules\Courses\Http\Requests\UpdateLessonRequest;
+use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -18,13 +20,17 @@ class LessonController
 {
     public function index(Request $request, Course $course): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertReadable($request, $course);
 
+        $manager = CourseAccess::manages($request, $course);
         $lessons = CourseLesson::query()
             ->where('tenant_id', $course->tenant_id)
             ->where('course_id', $course->id)
             ->with('section:id,title,course_id')
+            ->when(! $manager, fn ($query) => $query->where('is_published', true)->select(['id', 'tenant_id', 'course_id', 'section_id', 'title', 'slug', 'type', 'duration_minutes', 'sort_order', 'is_free_preview', 'is_published']))
+            ->withExists(['progresses as completed' => fn ($query) => $query->where('tenant_id', $course->tenant_id)->where('student_id', $request->user()->id)->where('status', 'completed')])
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         return response()->json(['success' => true, 'data' => $lessons]);
@@ -32,7 +38,7 @@ class LessonController
 
     public function store(CreateLessonRequest $request, Course $course): JsonResponse
     {
-        $this->assertCourseScope($request, $course);
+        CourseAccess::assertManaged($request, $course);
         $section = CourseSection::query()->findOrFail((int) $request->validated('section_id'));
         $this->assertSectionScope($course, $section);
 
@@ -57,9 +63,11 @@ class LessonController
 
     public function show(Request $request, CourseLesson $lesson): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $lesson->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
+        $course = $lesson->course;
+        CourseAccess::assertReadable($request, $course);
+        abort_unless((int) $lesson->tenant_id === (int) $course->tenant_id, 403);
+        if (! CourseAccess::manages($request, $course)) {
+            abort_unless($lesson->is_published && ($lesson->is_free_preview || CourseAccess::enrollment($request, $course)), 403, 'Enroll before opening this lesson.');
         }
 
         return response()->json(['success' => true, 'data' => $lesson->load('section:id,title,course_id')]);
@@ -67,10 +75,8 @@ class LessonController
 
     public function update(UpdateLessonRequest $request, CourseLesson $lesson): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $lesson->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        CourseAccess::assertManaged($request, $lesson->course);
+        abort_unless((int) $lesson->tenant_id === (int) $lesson->course->tenant_id, 403);
 
         $payload = $request->validated();
         if (array_key_exists('section_id', $payload)) {
@@ -98,10 +104,8 @@ class LessonController
 
     public function destroy(Request $request, CourseLesson $lesson): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $lesson->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        CourseAccess::assertManaged($request, $lesson->course);
+        abort_unless((int) $lesson->tenant_id === (int) $lesson->course->tenant_id, 403);
 
         $lesson->delete();
 
@@ -110,10 +114,8 @@ class LessonController
 
     public function duplicate(Request $request, CourseLesson $lesson): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $lesson->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        CourseAccess::assertManaged($request, $lesson->course);
+        abort_unless((int) $lesson->tenant_id === (int) $lesson->course->tenant_id, 403);
 
         $maxSortOrder = CourseLesson::query()
             ->where('tenant_id', $lesson->tenant_id)
@@ -152,52 +154,45 @@ class LessonController
 
     public function complete(Request $request, CourseLesson $lesson): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $lesson->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        $course = $lesson->course;
+        CourseAccess::assertTenant($request, $course);
+        $tenantId = (int) $course->tenant_id;
+        abort_unless((int) $lesson->tenant_id === $tenantId && $course->status === 'published' && $lesson->is_published, 403, 'This lesson is not available.');
 
-        $enrollment = Enrollment::query()
-            ->where('tenant_id', $tenantId)
-            ->where('course_id', $lesson->course_id)
-            ->where('student_id', $request->user()->id)
-            ->where('status', 'active')
-            ->first();
+        return DB::transaction(function () use ($request, $lesson, $tenantId): JsonResponse {
+            $enrollment = Enrollment::query()
+                ->where('tenant_id', $tenantId)
+                ->where('course_id', $lesson->course_id)
+                ->where('student_id', $request->user()->id)
+                ->whereIn('status', ['active', 'completed'])
+                ->lockForUpdate()
+                ->first();
 
-        if (! $enrollment) {
-            return response()->json(['success' => false, 'message' => 'You are not enrolled in this course.'], 403);
-        }
+            abort_unless($enrollment, 403, 'You are not enrolled in this course.');
 
-        $progress = LessonProgress::query()->updateOrCreate(
-            [
+            $progress = LessonProgress::query()->firstOrNew([
                 'lesson_id' => $lesson->id,
                 'student_id' => $request->user()->id,
-            ],
-            [
-                'tenant_id' => $tenantId,
-                'status' => 'completed',
-                'completed_at' => now(),
-            ]
-        );
+            ]);
+            abort_if($progress->exists && (int) $progress->tenant_id !== $tenantId, 403);
+            if ($progress->status !== 'completed') {
+                $progress->fill([
+                    'tenant_id' => $tenantId,
+                    'status' => 'completed',
+                    'completed_at' => now(),
+                ])->save();
+                $enrollment->recalculateProgressFromLessons();
+            }
 
-        $enrollment->recalculateProgressFromLessons();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Lesson marked as completed',
-            'data' => [
-                'lesson_progress' => $progress,
-                'enrollment' => $enrollment->fresh(),
-            ],
-        ]);
-    }
-
-    private function assertCourseScope(Request $request, Course $course): void
-    {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ($tenantId !== (int) $course->tenant_id) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+            return response()->json([
+                'success' => true,
+                'message' => 'Lesson marked as completed',
+                'data' => [
+                    'lesson_progress' => $progress,
+                    'enrollment' => $enrollment->fresh(),
+                ],
+            ]);
+        });
     }
 
     private function assertSectionScope(Course $course, CourseSection $section): void

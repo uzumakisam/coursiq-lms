@@ -58,7 +58,7 @@ class LoginUserAction
         ]);
 
         return [
-            'token' => $user->createToken('api')->plainTextToken,
+            'token' => $user->createToken('api', ['*'], now()->addHour())->plainTextToken,
             'user' => $user,
         ];
     }

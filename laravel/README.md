@@ -51,3 +51,23 @@ assertions; `composer install` uses its pinned dependency versions.
 
 See the root [release-readiness checklist](../docs/RELEASE_READINESS.md) before
 attempting a broader deployment.
+
+## Learner demo
+
+After the migrations, run:
+
+```sh
+php artisan coursiq:demo
+```
+
+This local/testing-only command creates the fictional demo academy once, adds
+three free text courses, and provisions a **new** learner with a random email
+and password each time. It never resets an existing learner's password or
+creates an administrator. Save the printed login locally. Sign in to the
+frontend at http://127.0.0.1:3000 while the Laravel development server is running
+at http://127.0.0.1:8000.
+
+Do not reuse demo credentials, tunnel these ports, or run against a real
+database. The direct enrollment endpoint intentionally rejects paid courses
+and does not reactivate canceled enrollments. Lesson bodies are restricted to
+enrolled learners, permitted course managers, or explicitly marked previews.

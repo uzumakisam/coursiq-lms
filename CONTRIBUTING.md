@@ -1,7 +1,7 @@
 # Contributing
 
 Thank you for helping improve Coursiq. The current project is a development
-implementation pack, not a production service.
+local learner preview, not a production service.
 
 ## Development
 
@@ -15,10 +15,10 @@ implementation pack, not a production service.
 ## Suggested initial contributions
 
 - Improve the local runtime, including clean-install and API integration tests.
-- Migrate the inherited Lovable Vite adapter to independently configured tooling (see issue #3).
+- Build an instructor authoring workspace and extend the browser tests.
 - Review role, resource and enrollment authorization.
 - Implement real two-factor verification.
-- Create a working course catalog and student dashboard.
+- Add learner accessibility and assessment features.
 - Expand API client resource contracts with integration tests.
 
 For sensitive findings, use a private channel approved by the repository owner
@@ -29,3 +29,17 @@ rather than posting exploit details in a public issue. See [SECURITY.md](SECURIT
 Project contributions intended for inclusion are submitted under the
 [Apache License, Version 2.0](LICENSE). Contribute only work you have the right
 to submit. Preserve applicable third-party copyright and license notices.
+
+
+## Browser test
+
+Start with a fresh local SQLite demo account and Laravel running at
+http://127.0.0.1:8000. Set `COURSIQ_DEMO_EMAIL` and
+`COURSIQ_DEMO_PASSWORD` in your local shell (do not commit credentials), then
+run `bunx playwright install chromium` and `bun run test:e2e`.
+The test creates enrollment and reads/completes all lessons in one demo
+course, so generate a new learner before repeating it.
+
+The test uses the loopback Vite development server and real Laravel API, not
+mocked network responses. The standalone Vite configuration follows the
+[TanStack Start hosting guide](https://tanstack.com/start/latest/docs/framework/react/guide/hosting).

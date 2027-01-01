@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\CourseTag;
 use App\Modules\Courses\Http\Requests\StoreCourseTagRequest;
 use App\Modules\Courses\Http\Requests\SyncCourseTagsRequest;
+use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -15,7 +16,7 @@ class CourseTagController
 {
     public function index(Request $request): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
+        $tenantId = CourseAccess::tenantId($request);
 
         $tags = CourseTag::query()
             ->where('tenant_id', $tenantId)
@@ -27,7 +28,7 @@ class CourseTagController
 
     public function store(StoreCourseTagRequest $request): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
+        $tenantId = CourseAccess::tenantId($request);
 
         $tag = CourseTag::query()->create([
             'tenant_id' => $tenantId,
@@ -40,10 +41,8 @@ class CourseTagController
 
     public function sync(SyncCourseTagsRequest $request, Course $course): JsonResponse
     {
-        $tenantId = (int) $request->attributes->get('tenant_id', 0);
-        if ((int) $course->tenant_id !== $tenantId) {
-            abort(403, 'Cross-tenant access is forbidden.');
-        }
+        $tenantId = CourseAccess::tenantId($request);
+        CourseAccess::assertManaged($request, $course);
 
         $tagIds = $request->validated('tag_ids', []);
         $count = CourseTag::query()->where('tenant_id', $tenantId)->whereIn('id', $tagIds)->count();

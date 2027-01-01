@@ -86,6 +86,13 @@ class CourseEnrollmentFlowTest extends TestCase
         ]);
 
         Sanctum::actingAs($student);
+        $this->postJson('/api/v1/enrollments', ['course_id' => $courseId])->assertUnprocessable();
+        $this->assertDatabaseMissing('enrollments', ['course_id' => $courseId, 'student_id' => $student->id]);
+
+        Sanctum::actingAs($instructor);
+        $this->putJson("/api/v1/courses/{$courseId}", ['price_minor' => 0])->assertOk();
+
+        Sanctum::actingAs($student);
         $this->postJson('/api/v1/enrollments', ['course_id' => $courseId])
             ->assertCreated()
             ->assertJsonPath('success', true);
