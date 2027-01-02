@@ -5,6 +5,11 @@
 [![Laravel tests](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml)
 [![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
 
+**[Try the live demo](https://coursiq-lms.leapingmill65.chatgpt.site)**
+
+Sign in with ChatGPT to explore free courses, take quizzes and save your progress.
+The demo runs a separate hosted edition with payments disabled.
+
 Coursiq is an open-source learning management system development project with a
 Laravel 12 API, SQLite local runtime, TanStack Start/React learner workspace,
 and JavaScript SDK.
