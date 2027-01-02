@@ -1,5 +1,25 @@
 # Release readiness
 
+The hosted release candidate targets one server with a fresh SQLite database.
+Use the [deployment guide](../deploy/README.md) for the environment, staging
+checks, backup and rollback procedures. Keep public access off during staging.
+
+## Scope and launch checks
+
+| Area | Implemented | Verify before launch |
+|---|---|---|
+| Runtime | Opt-in HTTPS mode, explicit API route list, Nginx and PHP-FPM configuration | Verify DNS, TLS renewal, file permissions, storage capacity and recovery on the intended host. |
+| Authentication | Interactive provisioning, one-hour tokens and emailed sign-in codes | Check real SMTP delivery and expiry. Arrange account recovery with the operator. Legacy TOTP accounts cannot sign in here. |
+| Authorization | Tenant and enrollment checks, member management and suspension | Review tenant roles and exercise each role with isolated staging accounts. Keep legacy modules, installer and updater disabled. |
+| Courses | Draft creation, text edits, publishing, progress, timed or untimed final quizzes and printable certificates | Test accessibility, mobile use and interrupted sessions. Certificates are internal records. |
+| Billing | Optional Stripe Checkout with signed webhook and order matching | Run Stripe test mode against staging, reconcile duplicate events, and prepare refund, dispute and tax procedures before live charges. |
+| Operations | CI and deployment templates | Verify restore, logging, alerts, privacy and retention settings, expected concurrency and dependency advisories. Review third-party license notices before distribution. |
+
+## Historical baseline
+
+The following observations relate to earlier snapshots. Use the current
+[workflow runs](https://github.com/uzumakisam/coursiq-lms/actions) for current evidence.
+
 ## Evidence verified from the supplied source archive
 
 - Base archive identifies snapshot `9dabcdf35079d05739d266177fde74eddfc583e3`.
@@ -24,31 +44,3 @@
 ## Preliminary history credential scan (2027-01-01)
 
 Reviewed the available text diffs for 165 main-branch commits and 5 branding-branch commits for high-specificity credential patterns. The one match was an intentionally invalid URL in an SDK test. Two changed files did not have textual patches. No credential-like sensitive filenames were identified in those results. This is a pattern-based scan, not a guarantee: binary files, omitted/truncated patches, other refs and less-obvious credentials need review before distribution or deployment. Do not post any secret found; revoke and rotate it.
-
-## Blocking issues before public hosting or real data
-
-| Area | Finding / next step |
-|---|---|
-| Laravel runtime | Local-only Laravel 12 bootstrap, SQLite migration and CI test setup added. The resolved Composer lock was generated in a passing CI run; the dependency tree is pinned. Public deployment remains blocked by the following security and product gaps. |
-| Authentication | Real TOTP verification and verified session/token state are unfinished. Do not expose the placeholder 2FA controller. Review token expiry and account verification. |
-| Authorization | Course/lesson ownership, published visibility, enrollment checks and direct paid-enrollment denial are implemented for the learner path. Review all remaining modules, tenant roles, notes, assessments and payment flows before public hosting. |
-| Payments | Integrate and test provider-specific verification and replay/idempotency handling. Review the direct enrollment and capture flows; do not use real funds until verified. |
-| Installation/updating | Lock setup to a trusted operator, handle concurrency, and implement actual update verification/backup behavior. The current update manager records a result rather than proving an update occurred. |
-| Frontend | The local learner flow is implemented; studio draft creation, publishing, member administration and final quizzes are available locally. Existing-course editing, timed exams and broader accessibility checks remain. Verify the browser test in CI. |
-| Dependencies | Perform ecosystem vulnerability and license review of the frontend and a completed backend dependency tree. |
-| Source history | Continue the security review beyond the preliminary text-diff scan, including binaries, other refs, confidential data, and dependency vulnerabilities. Rotate any exposed secrets promptly. |
-| Licensing | Apache 2.0 selected by the project owner for the project code. Complete a third-party dependency and notice review before distributing a release; use the private reporting process in SECURITY.md. |
-
-## Suggested release milestones
-
-1. Local runtime and test setup implemented; review dependency audit and verify a clean install from the committed lock.
-2. Verify the local free-course learner path end to end; complete broader authorization before public hosting.
-3. Publish a truthful technical preview tagged from the actual tested commit.
-4. Document actual usage, solicit feedback and maintain the project.
-5. Consider applying for open-source programs based on genuine public activity
-   and adoption; never treat the number of pre-existing private commits as
-   evidence of past public usage.
-
-The archive includes no Git history. Apply these files as new changes to a clone
-of the real repository, after reviewing diffs. Never replace the repository
-with a fresh history or change dates to imply development that did not occur.

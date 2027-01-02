@@ -11,6 +11,20 @@ class HostedTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_first_administrator_can_be_provisioned_from_a_seeded_database(): void
+    {
+        $this->seed();
+        $password = bin2hex(random_bytes(16));
+        $this->artisan('coursiq:provision academy owner@example.org')
+            ->expectsQuestion('New admin password (14–72 bytes)', $password)
+            ->expectsQuestion('Confirm password', $password)
+            ->assertSuccessful();
+        $admin = User::where('email', 'owner@example.org')->firstOrFail();
+        $this->assertTrue($admin->roles->contains('slug', 'admin'));
+        $this->assertEquals($admin->id, $admin->tenant->owner_user_id);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check($password, $admin->password));
+    }
+
     private function learner(): array
     {
         Artisan::call('coursiq:demo', ['--json'=>true]);
