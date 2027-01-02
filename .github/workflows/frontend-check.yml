@@ -71,5 +71,5 @@ jobs:
       - name: Verify hosted build with Nginx, PHP-FPM and a temporary TLS certificate
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends nginx php8.3-fpm
+          sudo apt-get install -y --no-install-recommends nginx php8.3-fpm python3-aiosmtpd
           bash deploy/test-hosted.sh

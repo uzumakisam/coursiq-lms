@@ -88,15 +88,19 @@ class HostedTest extends TestCase
         $this->assertEquals(1200,$order->amount);
         $url = '/api/v1/billing/stripe';
         $this->postJson($url,[])->assertStatus(400);
-        $send = function ($amount) use ($key,$order,$url) {
+        $send = function ($amount, $status = "paid", $session = "cs_fixture", $currency = "usd", $age = 0) use ($key,$order,$url) {
             $payload = json_encode(['type'=>'checkout.session.completed','data'=>['object'=>[
-                'client_reference_id'=>$order->id,'id'=>'cs_fixture','mode'=>'payment',
-                'payment_status'=>'paid','amount_total'=>$amount,'currency'=>'usd',
+                'client_reference_id'=>$order->id,'id'=>$session,'mode'=>'payment',
+                'payment_status'=>$status,'amount_total'=>$amount,'currency'=>$currency,
             ]]]);
-            $stamp = time();
+            $stamp = time() - $age;
             $signature = hash_hmac('sha256', $stamp.'.'.$payload, $key);
             return $this->call('POST',$url,[],[],[],['CONTENT_TYPE'=>'application/json','HTTP_STRIPE_SIGNATURE'=>"t=$stamp,v1=$signature"],$payload);
         };
+        $send(1200, age: 600)->assertStatus(400);
+        $send(1200, status: 'unpaid')->assertStatus(409);
+        $send(1200, session: 'cs_other')->assertStatus(409);
+        $send(1200, currency: 'inr')->assertStatus(409);
         $send(1)->assertStatus(409);
         $this->assertDatabaseCount('enrollments',0);
         $send(1200)->assertNoContent();
