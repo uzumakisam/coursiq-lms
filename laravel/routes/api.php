@@ -212,3 +212,11 @@ Route::middleware(['auth:sanctum', 'ensure.user.active', 'tenant.context', 'ensu
         Route::get('/{course}/final', 'finalQuiz');
         Route::post('/{course}/final', 'finalQuiz')->middleware('throttle:12,1');
     });
+
+Route::post('v1/billing/stripe', [\App\Http\Controllers\BillingController::class, 'webhook']);
+Route::middleware(['auth:sanctum','ensure.user.active','tenant.context','ensure.2fa.passed'])
+    ->prefix('v1/academy')->group(function () {
+        Route::post('/{course}/checkout', [\App\Http\Controllers\BillingController::class, 'start'])->middleware('throttle:10,1');
+        Route::get('/studio/{course}', [\App\Http\Controllers\AcademyController::class, 'edit'])->middleware('can:courses.publish');
+        Route::put('/studio/{course}', [\App\Http\Controllers\AcademyController::class, 'revise'])->middleware('can:courses.publish');
+    });

@@ -1,4 +1,4 @@
-import { Studio, Members, FinalQuiz } from "../academy";
+import { Checkout, Studio, Members, FinalQuiz } from "../academy";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
@@ -35,17 +35,24 @@ function LearningApp() {
 
 function SignIn({ onLogin, sessionMessage }: { onLogin: (token: string) => void; sessionMessage: string }) {
   const [email, setEmail] = useState("");
+  const [code,setCode]=useState<string|null>(null);
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [error, setError] = useState(sessionMessage);
-  useEffect(() => { setHydrated(true); }, []);
+  useEffect(() => {
+    setHydrated(true);
+    const state=new URLSearchParams(window.location.search).get("checkout");
+    if(state) setError(state==="returned"?"Sign in to check My learning. Enrollment appears once Stripe confirms payment.":"Checkout cancelled. Sign in to continue.");
+  }, []);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setPending(true);
     setError("");
     try {
-      onLogin(await login(email.trim(), password));
+      const token=await login(email.trim(), password, code??undefined);
+      if(token===null){ setCode(""); return; }
+      onLogin(token);
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
@@ -68,19 +75,22 @@ function SignIn({ onLogin, sessionMessage }: { onLogin: (token: string) => void;
     </section>
     <main className="cq-login-main">
       <div className="cq-login-card">
-        <p className="cq-eyebrow">Local developer preview</p>
+        <p className="cq-eyebrow">Academy sign-in</p>
         <h2>Welcome to Coursiq</h2>
-        <p className="cq-muted">Sign in to your local academy account.</p>
+        <p className="cq-muted">Sign in to your academy account.</p>
         {error && <ErrorNotice message={error} />}
         <form method="post" onSubmit={submit} className="cq-form">
           <label htmlFor="cq-email">Email address</label>
           <input id="cq-email" disabled={!hydrated || pending} type="email" autoComplete="username" placeholder="you@example.test" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label htmlFor="cq-password">Password</label>
           <input id="cq-password" disabled={!hydrated || pending} type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          {code!==null && <><label htmlFor="verify">Check your email for an 8-digit code. It expires in five minutes.</label>
+          <input id="verify" inputMode="numeric" pattern="[0-9]{8}" autoComplete="one-time-code" required value={code} onChange={e=>setCode(e.target.value)}/>
+          <button type="button" onClick={()=>setCode(null)}>Start over</button></>}
           <button className="cq-primary" type="submit" disabled={!hydrated || pending}>{pending ? "Signing in…" : "Sign in"} <ArrowRight size={18} /></button>
         </form>
-        <div className="cq-demo-note"><Terminal size={19} /><div><strong>First time here?</strong><p>From the Laravel directory, run <code>php artisan coursiq:demo</code> to generate a private local demo login.</p><a href={repository + "/blob/main/laravel/README.md"}>Setup instructions <ArrowRight size={13} /></a></div></div>
-        <p className="cq-small">For local testing only. Do not enter real student information.</p>
+        {import.meta.env.DEV && <><div className="cq-demo-note"><Terminal size={19} /><div><strong>First time here?</strong><p>From the Laravel directory, run <code>php artisan coursiq:demo</code> to generate a private local demo login.</p><a href={repository + "/blob/main/laravel/README.md"}>Setup instructions <ArrowRight size={13} /></a></div></div>
+        <p className="cq-small">For local testing only. Do not enter real student information.</p></>}
       </div>
     </main>
   </div>;
@@ -229,7 +239,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
         {links.map(({ key, label, icon: Icon }) => <button key={key} disabled={busy} aria-current={view === key && !selected ? "page" : undefined} className={"cq-nav-item " + (view === key ? "active" : "")} onClick={() => navigate(key)}><Icon size={20} /><span>{label}</span></button>)}
       </nav>
       <div className="cq-sidebar-bottom">
-        <div className="cq-local-label"><span /> Local workspace</div>
+        <div className="cq-local-label"><span /> Academy workspace</div>
         <a href={repository} className="cq-source">GitHub repository <ArrowRight size={15} /></a>
         <button className="cq-sign-out" disabled={busy} onClick={signOut}><LogOut size={18} /> Sign out</button>
       </div>
@@ -237,7 +247,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
     <div className="cq-main">
       <header className="cq-topbar">
         <span>{selected ? "Courses / " + selected.title : links.find((item) => item.key === view)?.label}</span>
-        <div className="cq-profile"><span className="cq-avatar">{profile?.first_name?.[0] ?? "L"}</span><div><strong>{profile ? profile.first_name + " " + profile.last_name : "Learner"}</strong><small>Local account</small></div></div>
+        <div className="cq-profile"><span className="cq-avatar">{profile?.first_name?.[0] ?? "L"}</span><div><strong>{profile ? profile.first_name + " " + profile.last_name : "Learner"}</strong><small>Academy account</small></div></div>
       </header>
       <main className="cq-page">
         {loading ? <div className="cq-loading" role="status"><LoaderCircle className="cq-spin" /> Loading your workspace…</div> : error ? <ErrorNotice message={error} onRetry={() => setRetry((old) => old + 1)} /> : view==="studio" ? <Studio token={token} onChange={()=>setRetry(n=>n+1)}/> : view==="members" && profile ? <Members token={token} self={profile.id}/> : selected ? <>
@@ -247,7 +257,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
             <h1>{selected.title}</h1>
             <p>{selected.description ?? "Start learning with this course."}</p>
             <div className="cq-course-meta"><span><BookOpen size={17} />{selected.published_lessons_count} lessons</span><span><GraduationCap size={17} />{selected.instructor ? selected.instructor.first_name + " " + selected.instructor.last_name : "Course instructor"}</span></div>
-            {enrolled ? <div className="cq-course-progress"><Progress value={enrolled.progress_percent} /><strong>{enrolled.progress_percent}% complete</strong></div> : <div className="cq-enroll-area">{selected.price_minor === 0 ? <button className="cq-primary cq-fit" onClick={enroll} disabled={busy}>{busy ? "Enrolling…" : "Enroll for free"} <ArrowRight size={17} /></button> : <p className="cq-muted">{priceLabel(selected)} · Paid enrollment is not enabled in this preview.</p>}</div>}
+            {enrolled ? <div className="cq-course-progress"><Progress value={enrolled.progress_percent} /><strong>{enrolled.progress_percent}% complete</strong></div> : <div className="cq-enroll-area">{selected.price_minor === 0 ? <button className="cq-primary cq-fit" onClick={enroll} disabled={busy}>{busy ? "Enrolling…" : "Enroll for free"} <ArrowRight size={17} /></button> : <Checkout token={token} id={selected.id} price={priceLabel(selected)}/>}</div>}
           </div>
           {courseError && <ErrorNotice message={courseError} onRetry={() => lessonId !== null ? setLessonRetry((n) => n + 1) : setOutlineRetry((n) => n + 1)} />}
           {enrolled && enrolled.progress_percent===100 && <FinalQuiz key={selected.id} token={token} id={selected.id}/>}
@@ -262,7 +272,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
               {lessonId === null ? <div className="cq-reader-empty"><div className="cq-empty-icon"><BookOpen size={30} /></div><h2>Ready to learn?</h2><p>{enrolled ? "Choose a lesson from the course outline to begin." : "Enroll to access the complete course, or open a free preview."}</p></div> : detail === null ? <div className="cq-loading" role="status"><LoaderCircle className="cq-spin" />Loading lesson…</div> : <>
                 <p className="cq-eyebrow"><Clock3 size={15} /> {detail.duration_minutes} min · {detail.type === "text" ? "Reading" : detail.type}</p>
                 <h2>{detail.title}</h2>
-                {detail.type === "text" && typeof detail.content_json?.body === "string" ? <div className="cq-lesson-body">{detail.content_json.body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <p className="cq-muted">This lesson format is not supported by the local learner preview yet.</p>}
+                {detail.type === "text" && typeof detail.content_json?.body === "string" ? <div className="cq-lesson-body">{detail.content_json.body.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : <p className="cq-muted">This lesson format is not supported by the lesson reader yet.</p>}
                 <div className="cq-reader-footer">
                   {enrolled && detail.type === "text" && typeof detail.content_json?.body === "string" && <button className="cq-primary cq-fit" onClick={completeLesson} disabled={busy || lessons?.some((item) => item.id === lessonId && item.completed)}>{lessons?.some((item) => item.id === lessonId && item.completed) ? "Lesson completed" : busy ? "Saving…" : "Mark as complete"} <CheckCircle2 size={18} /></button>}
                   {lessons && lessons.findIndex((item) => item.id === lessonId) < lessons.length - 1 && (enrolled || lessons[lessons.findIndex((item) => item.id === lessonId) + 1]?.is_free_preview) && <button className="cq-secondary" disabled={busy} onClick={() => chooseLesson(lessons[lessons.findIndex((item) => item.id === lessonId) + 1])}>Next lesson <ArrowRight size={17} /></button>}
@@ -284,7 +294,7 @@ function Workspace({ token, onSessionEnd }: { token: string; onSessionEnd: (mess
           </>}
         </>}
       </main>
-      <footer className="cq-footer">Coursiq LMS · Local developer preview <a href={repository}>Open source on GitHub</a></footer>
+      <footer className="cq-footer">Coursiq LMS <a href={repository}>Open source on GitHub</a></footer>
     </div>
   </div>;
 }

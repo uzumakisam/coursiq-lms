@@ -31,6 +31,8 @@ final class AcademyController
         $input = $request->validate([
             'title' => 'required|string|max:160',
             'description' => 'required|string|max:2000',
+            'currency' => 'sometimes|in:USD,INR',
+            'price_minor' => 'sometimes|integer|min:0|max:99999999',
             'lessons' => 'required|array|list|min:1|max:50',
             'lessons.*.title' => 'required|string|max:160',
             'lessons.*.body' => 'required|string|max:40000',
@@ -50,7 +52,7 @@ final class AcademyController
                 'tenant_id' => $tenant, 'instructor_id' => $request->user()->id,
                 'title' => $input['title'], 'description' => $input['description'],
                 'slug' => Str::slug(Str::limit($input['title'], 60, '')).'-'.Str::uuid(),
-                'status' => 'draft', 'price_minor' => 0, 'currency' => 'USD',
+                'status' => 'draft', 'price_minor' => $input['price_minor'] ?? 0, 'currency' => $input['currency'] ?? 'USD',
             ]);
             $section = $course->sections()->create(['tenant_id' => $tenant, 'title' => 'Course lessons', 'sort_order' => 1]);
             foreach ($input['lessons'] as $i => $lesson) {
@@ -64,6 +66,35 @@ final class AcademyController
             }
             DB::table('course_finals')->insert(['course_id' => $course->id, 'questions' => json_encode($input['questions'], JSON_THROW_ON_ERROR)]);
             return $this->result($course);
+        });
+    }
+
+    public function edit(Request $request, Course $course): array
+    {
+        CourseAccess::assertManaged($request, $course);
+        return $this->result($course->load('lessons'));
+    }
+
+    public function revise(Request $request, Course $course): array
+    {
+        CourseAccess::assertManaged($request, $course);
+        $data = $request->validate([
+            'title' => 'required|string|max:160', 'description' => 'required|string|max:2000',
+            'lessons' => 'required|array|list|min:1|max:50',
+            'lessons.*.id' => 'required|integer|distinct', 'lessons.*.title' => 'required|string|max:160',
+            'lessons.*.body' => 'required|string|max:40000',
+            'lessons.*.duration_minutes' => 'required|integer|min:1|max:600',
+        ]);
+        return DB::transaction(function () use ($course,$data) {
+            $locked = Course::whereKey($course->id)->lockForUpdate()->firstOrFail();
+            abort_unless($locked->status === 'draft',409,'Unpublish before editing.');
+            $locked->update(['title'=>$data['title'],'description'=>$data['description']]);
+            foreach ($data['lessons'] as $row) {
+                $lesson = $locked->lessons()->where('tenant_id',$locked->tenant_id)->where('type','text')->findOrFail($row['id']);
+                $lesson->update(['title'=>$row['title'],'duration_minutes'=>$row['duration_minutes'],
+                    'content_json'=>array_replace($lesson->content_json ?? [],['body'=>$row['body']])]);
+            }
+            return $this->result($locked);
         });
     }
 

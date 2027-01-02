@@ -77,6 +77,10 @@ test("instructor publishes a course, student earns a certificate and admin manag
     await page.getByLabel(key,{exact:true}).fill(value);
   }
   await click("Save draft");
+  await click("Edit");
+  await page.getByLabel("Reading material").fill("Two pairs make four in total.");
+  await click("Save changes");
+  await expect(page.getByRole("button",{name:"Save changes"})).toHaveCount(0);
   await click("Publish");
   await expect(page.getByRole("button",{name:"Unpublish"})).toBeVisible();
   await click("Sign out");
@@ -87,6 +91,7 @@ test("instructor publishes a course, student earns a certificate and admin manag
   await click("Enroll for free");
   await expect(page.getByText("0% complete",{exact:true})).toBeVisible();
   await page.getByRole("button",{name:/Counting pairs/}).click();
+  await expect(page.getByText("Two pairs make four in total.")).toBeVisible();
   await click("Mark as complete");
   await page.getByLabel("Four",{exact:true}).check();
   await click("Submit quiz");

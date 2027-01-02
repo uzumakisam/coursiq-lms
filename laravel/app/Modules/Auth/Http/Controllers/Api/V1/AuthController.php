@@ -45,6 +45,10 @@ class AuthController
         try {
             $result = $this->loginUserAction->execute($request->validated(), (string) $request->ip());
 
+            if (!$result['token']) {
+                return response()->json(['success' => true, 'data' => ['requires_2fa' => true]], 202);
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Login successful',
