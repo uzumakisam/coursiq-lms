@@ -43,7 +43,7 @@ export async function request<T>(
   token?: string,
   options: { method?: "GET" | "POST" | "PATCH" | "PUT"; body?: unknown; signal?: AbortSignal } = {},
 ): Promise<T> {
-  const response = await fetch("http://127.0.0.1:8000/api/v1" + path, {
+  const response = await fetch((import.meta.env.DEV ? "http://127.0.0.1:8000" : "") + "/api/v1" + path, {
     method: options.method ?? "GET",
     signal: options.signal,
     credentials: "omit",
@@ -61,7 +61,7 @@ export async function request<T>(
     throw new ApiError(
       typeof data?.message === "string" && response.status < 500
         ? data.message
-        : "The local API is unavailable. Check that Laravel is running on port 8000.",
+        : "The service is unavailable. Please try again.",
       response.status,
     );
   }
@@ -69,16 +69,17 @@ export async function request<T>(
 }
 
 export function errorMessage(error: unknown): string {
-  return error instanceof ApiError ? error.message : "Couldn't reach the local API. Check the Laravel server and try again.";
+  return error instanceof ApiError ? error.message : "Couldn't reach the service. Please try again.";
 }
 
-export async function login(email: string, password: string) {
-  const data = await request<{ access_token: string }>("/auth/login", undefined, {
+export async function login(email: string, password: string, code?:string) {
+  const data = await request<{ access_token?: string; requires_2fa:boolean }>("/auth/login", undefined, {
     method: "POST",
-    body: { email, password },
+    body: { email, password, code },
   });
+  if (data?.requires_2fa) return null;
   if (typeof data?.access_token !== "string") {
-    throw new ApiError("The local API did not return a session token.", 502);
+    throw new ApiError("The API did not return a session token.", 502);
   }
   return data.access_token;
 }

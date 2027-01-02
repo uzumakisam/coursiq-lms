@@ -20,7 +20,8 @@ class LoginRequest extends FormRequest
     {
         return [
             'email' => ['required', 'email', 'max:191'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:256'],
+            'code' => ['nullable', 'string', 'digits:8'],
             'remember' => ['nullable', 'boolean'],
             'recaptcha_token' => ['nullable', 'string'],
         ];
