@@ -39,6 +39,25 @@ class HostedTest extends TestCase
         $this->withToken($token)->getJson('https://academy.test/api/v1/courses')->assertOk();
     }
 
+    public function test_timed_quiz_hides_questions_and_rejects_expired_submissions(): void
+    {
+        $login = $this->learner();
+        $student = User::where('email',$login['email'])->firstOrFail();
+        Sanctum::actingAs($student);
+        $course = Course::firstOrFail();
+        DB::table('course_finals')->where('course_id',$course->id)->update(['minutes'=>1]);
+        $this->postJson('/api/v1/enrollments',['course_id'=>$course->id])->assertCreated();
+        foreach ($course->lessons as $lesson) {
+            $this->postJson("/api/v1/courses/lessons/$lesson->id/complete")->assertOk();
+        }
+        $url = "/api/v1/academy/$course->id/final";
+        $this->getJson($url)->assertJsonCount(0,'data.questions');
+        $this->postJson($url,['start'=>true])->assertJsonCount(1,'data.questions');
+        $this->travel(2)->minutes();
+        $this->postJson($url,['answers'=>[1]])->assertUnprocessable();
+        $this->assertDatabaseCount('course_awards',0);
+    }
+
     public function test_checkout_uses_server_price_checks_signature_and_grants_once(): void
     {
         $login = $this->learner();

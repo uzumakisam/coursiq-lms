@@ -10,6 +10,7 @@ use App\Modules\Courses\Support\CourseAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 
 final class AcademyController
 {
@@ -37,6 +38,7 @@ final class AcademyController
             'lessons.*.title' => 'required|string|max:160',
             'lessons.*.body' => 'required|string|max:40000',
             'lessons.*.minutes' => 'required|integer|min:1|max:600',
+            'minutes' => 'sometimes|integer|min:0|max:180',
             'questions' => 'required|array|list|min:1|max:30',
             'questions.*.prompt' => 'required|string|max:500',
             'questions.*.options' => 'required|array|list|min:2|max:4',
@@ -64,7 +66,7 @@ final class AcademyController
                     'is_published' => true, 'published_at' => now(),
                 ]);
             }
-            DB::table('course_finals')->insert(['course_id' => $course->id, 'questions' => json_encode($input['questions'], JSON_THROW_ON_ERROR)]);
+            DB::table('course_finals')->insert(['course_id' => $course->id, 'minutes' => $input['minutes'] ?? 0, 'questions' => json_encode($input['questions'], JSON_THROW_ON_ERROR)]);
             return $this->result($course);
         });
     }
@@ -113,11 +115,21 @@ final class AcademyController
     public function finalQuiz(Request $request, Course $course): array
     {
         $enrollment = $this->eligible($request, $course);
-        $questions = json_decode(DB::table('course_finals')->where('course_id', $course->id)->value('questions') ?? '[]', true, 512, JSON_THROW_ON_ERROR);
+        $final = DB::table('course_finals')->where('course_id', $course->id)->first();
+        $questions = json_decode($final?->questions ?? '[]', true, 512, JSON_THROW_ON_ERROR);
         $awards = DB::table('course_awards')->where('enrollment_id', $enrollment->id);
         $award = $awards->first();
         $score = null;
-        if ($request->isMethod('post') && ! $award) {
+        $minutes = (int) ($final?->minutes ?? 0);
+        $key = 'final-deadline:'.$enrollment->id;
+        $start = $request->isMethod('post') && $request->boolean('start');
+        if ($minutes && !$award && $start) {
+            Cache::add($key, now()->addMinutes($minutes)->timestamp, $minutes * 60);
+        }
+        $deadline = Cache::get($key);
+        $remaining = max(0, (int)$deadline - now()->timestamp);
+        if ($request->isMethod('post') && !$start && ! $award) {
+            abort_if($minutes && !$remaining, 422, 'Time expired. Reload the quiz to start another attempt.');
             abort_unless(count($questions), 422, 'No final quiz has been configured.');
             $answers = $request->validate(['answers' => 'required|array|list|size:'.count($questions), 'answers.*' => 'required|integer|min:0|max:3'])['answers'];
             $right = 0;
@@ -137,7 +149,8 @@ final class AcademyController
         }
 
         return $this->result([
-            'questions' => array_map(fn ($q) => ['prompt' => $q['prompt'], 'options' => $q['options']], $questions),
+            'minutes' => $minutes, 'remaining' => $remaining,
+            'questions' => $minutes && !$remaining ? [] : array_map(fn ($q) => ['prompt' => $q['prompt'], 'options' => $q['options']], $questions),
             'score' => $award->score ?? $score,
             'certificate' => $award ? [
                 'id' => $award->id, 'issued' => $award->issued_at,

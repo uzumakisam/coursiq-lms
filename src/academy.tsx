@@ -31,7 +31,7 @@ export function Studio({token,onChange}:Props & {onChange:()=>void}){
   function save(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     const data=new FormData(e.currentTarget);
-    const body={price_minor:Math.round(Number(data.get("price"))*100),currency:data.get("currency"),title:data.get("title"),description:data.get("description"),
+    const body={minutes:Number(data.get("limit")),price_minor:Math.round(Number(data.get("price"))*100),currency:data.get("currency"),title:data.get("title"),description:data.get("description"),
       lessons:Array.from({length:lessons},(_,i)=>({title:data.get("lesson"+i),body:data.get("body"+i),minutes:Number(data.get("time"+i))})),
       questions:Array.from({length:questions},(_,i)=>({prompt:data.get("prompt"+i),options:[data.get("a"+i),data.get("b"+i)],correct:Number(data.get("key"+i))}))};
     void refresh(async()=>{
@@ -58,7 +58,7 @@ export function Studio({token,onChange}:Props & {onChange:()=>void}){
       </fieldset>)}
       <div><button type="button" className="cq-secondary" disabled={lessons>=50} onClick={()=>count(lessons+1)}>Add lesson</button>
       {lessons>1 && <button type="button" onClick={()=>count(lessons-1)}>Remove last lesson</button>}</div>
-      <h2>Final quiz</h2><p>Learners need 80% to earn a certificate.</p>
+      <h2>Final quiz</h2><label>Time limit in minutes (0 for untimed)<input name="limit" type="number" defaultValue={0} min={0} max={180} required/></label><p>Learners need 80% to earn a certificate.</p>
       {Array.from({length:questions},(_,i)=><fieldset key={i}><legend>Question {i+1}</legend>
         <label>Question text<input name={"prompt"+i} required maxLength={500}/></label>
         <label>Option A<input name={"a"+i} required maxLength={250}/></label>
@@ -110,19 +110,31 @@ export function Members({token,self}:Props & {self:number}){
   </section>
 }
 
-type FinalData={questions:{prompt:string;options:string[]}[];score:number|null;certificate:null|{id:string;name:string;course:string;issued:string}};
+type FinalData={minutes:number;remaining:number;questions:{prompt:string;options:string[]}[];score:number|null;certificate:null|{id:string;name:string;course:string;issued:string}};
 export function FinalQuiz({token,id}:Props & {id:number}){
   const [data,setData]=useState<FinalData|null>(null);
   const [error,fail]=useState("");
   const [busy,setBusy]=useState(false);
-  async function load(answers?:number[]){
+  async function load(answers?:number[],start=false){
     fail("");setBusy(true);
-    try{setData(await request<FinalData>("/academy/"+id+"/final",token,answers?{method:"POST",body:{answers}}:{}))}
+    try{setData(await request<FinalData>("/academy/"+id+"/final",token,start?{method:"POST",body:{start:true}}:answers?{method:"POST",body:{answers}}:{}))}
     catch(e){fail(errorMessage(e))}
     finally{setBusy(false)}
   }
   useEffect(()=>{void load()},[id,token]);
+  const [left,tick]=useState(0);
+  useEffect(()=>{
+    tick(data?.remaining??0);
+    if(!data?.remaining || data.certificate)return;
+    const end=Date.now()+data.remaining*1000;
+    const interval=setInterval(()=>tick(Math.max(0,Math.ceil((end-Date.now())/1000))),1000);
+    return ()=>clearInterval(interval);
+  },[data]);
   const cert=data?.certificate;
+  if(data?.minutes && !cert && !left) return <section className="academy"><h2>Timed final</h2>
+    <p>{data.minutes} minutes · 80% required. Retakes are allowed.</p>
+    {error && <p role="alert">{error}</p>}
+    <button className="cq-primary" disabled={busy} onClick={()=>load(undefined,true)}>Start timed quiz</button></section>;
   if(data && !data.questions.length && !cert) return null;
   return <section className="academy">
     {error && <p role="alert">{error} <button onClick={()=>load()}>Retry</button></p>}
@@ -133,7 +145,7 @@ export function FinalQuiz({token,id}:Props & {id:number}){
       <button className="cq-primary" onClick={()=>window.print()}>Print certificate</button></>:data && <form onSubmit={e=>{
         e.preventDefault();const fields=new FormData(e.currentTarget);
         void load(data.questions.map((_,i)=>Number(fields.get("q"+i))));
-      }}><h2>Final quiz</h2><p>Score 80% to earn your certificate. You can retry.</p>
+      }}><h2>Final quiz</h2>{left>0 && <strong>Time left {Math.floor(left/60)}:{String(left%60).padStart(2,"0")}</strong>}<p>Score 80% to earn your certificate. You can retry.</p>
       {data.questions.map((q,i)=><fieldset key={i}><legend>{q.prompt}</legend>{q.options.map((option,j)=><label key={j}><input type="radio" name={"q"+i} value={j} required/> {option}</label>)}</fieldset>)}
       {data.score!==null && <p role="status">Score {data.score}%. Review your answers and try again.</p>}
       <button className="cq-primary" disabled={busy}>Submit quiz</button></form>}

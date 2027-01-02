@@ -9,10 +9,9 @@ Coursiq is an open-source learning management system development project with a
 Laravel 12 API, SQLite local runtime, TanStack Start/React learner workspace,
 and JavaScript SDK.
 
-**Status: local learner preview, not a production-ready service.** The current
-scope is a real free-course learning flow with fictional accounts and content.
-Other inherited LMS modules are available for development but are not ready
-for public hosting or live transactions.
+**Release candidate.** Local development is the default. The opt-in hosted
+configuration requires HTTPS, email codes and a fresh database. See the
+[deployment guide](deploy/README.md) for staging checks and payment setup.
 
 ## Run the local learner preview
 
@@ -91,13 +90,13 @@ For existing demo databases, rerun the demo command to populate sample quizzes.
 Administrators can search members, add student and instructor accounts, and
 suspend or reactivate other users. Use fictional data only.
 
-## What's next
+## Course editing and assessments
 
-- Editing existing lessons and richer course administration.
-- Secure account activation and two-factor authentication.
-- Remaining resource authorization checks, timed exams, and payment provider integration.
-- Dependency/license audit and production deployment configuration.
-- A public demo using only fictional learning data, after security review.
+Unpublish a course to edit its title, description and text lessons. Lesson IDs
+and progress are preserved. Instructors can choose INR or USD pricing during
+creation and optionally set a quiz timer. A zero timer leaves the quiz untimed.
+Stripe payments require separate server configuration. Inherited installer,
+updater, self-registration and legacy payment routes remain disabled on the hosted API.
 
 Development is managed in GitHub with standalone Vite, React, Tailwind,
 TanStack Start and Nitro configuration. No Lovable account is required.
