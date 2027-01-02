@@ -12,7 +12,7 @@ import {
 } from "../lib/learning-api";
 import type { Course, Enrollment, Lesson, LessonDetail, Profile } from "../lib/learning-api";
 
-const repository = "https://github.com/uzumakisam/coursiq-lms";
+const repository = "https://github.com/Gowthamgolla/coursiq-lms";
 export const Route = createFileRoute("/")({ component: LearningApp });
 type View = "studio" | "members" | "overview" | "explore" | "learning";
 

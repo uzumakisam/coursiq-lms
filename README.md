@@ -1,9 +1,9 @@
 # Coursiq LMS
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Frontend build](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/frontend-check.yml)
-[![Laravel tests](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/laravel-check.yml)
-[![SDK checks](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/uzumakisam/coursiq-lms/actions/workflows/sdk-check.yml)
+[![Frontend build](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/frontend-check.yml/badge.svg)](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/frontend-check.yml)
+[![Laravel tests](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/laravel-check.yml/badge.svg)](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/laravel-check.yml)
+[![SDK checks](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/sdk-check.yml/badge.svg)](https://github.com/Gowthamgolla/coursiq-lms/actions/workflows/sdk-check.yml)
 
 **[Try the live demo](https://coursiq-lms.leapingmill65.chatgpt.site)**
 
