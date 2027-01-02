@@ -9,8 +9,9 @@ cleanup() {
   rm -rf "$tmp"
 }
 trap cleanup EXIT
+(cd laravel && php artisan coursiq:demo --json > "$tmp/login.json")
 export APP_ENV=production APP_DEBUG=false APP_URL=https://127.0.0.1:8443 COURSIQ_HOSTED=true
-export MAIL_MAILER=smtp
+export MAIL_MAILER=smtp MAIL_HOST=127.0.0.1 MAIL_PORT=10255 MAIL_SCHEME=smtp MAIL_FROM_ADDRESS=academy@example.test
 (cd laravel && php artisan config:cache && php artisan route:cache)
 openssl req -newkey rsa:2048 -nodes -x509 -days 1 -subj '/CN=127.0.0.1' -addext 'subjectAltName=IP:127.0.0.1' -keyout "$tmp/key.pem" -out "$tmp/fullchain.pem" 2>/dev/null
 cat > "$tmp/fpm.conf" <<EOF
@@ -41,3 +42,14 @@ pids+=($!)
 export CURL_CA_BUNDLE="$tmp/fullchain.pem"
 sleep 3
 sh deploy/smoke.sh "$APP_URL"
+/usr/bin/python3 deploy/test-login.py "$tmp"
+db=laravel/database/database.sqlite
+python3 deploy/snapshot.py "$db" "$tmp/backup.sqlite"
+python3 deploy/snapshot.py "$tmp/backup.sqlite" "$tmp/restored.sqlite"
+python3 - "$db" "$tmp/restored.sqlite" <<'PY'
+import sqlite3, sys
+with sqlite3.connect(sys.argv[1]) as source, sqlite3.connect(sys.argv[2]) as restored:
+    assert source.execute("SELECT count(*) FROM users WHERE email_verified_at IS NOT NULL").fetchone()[0] > 0
+    assert list(source.iterdump()) == list(restored.iterdump())
+print("Restored database matches the migrated database and all rows.")
+PY

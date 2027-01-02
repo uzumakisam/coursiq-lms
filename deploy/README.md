@@ -78,3 +78,30 @@ frontend and PHP-FPM. On failure, block traffic and restore the compatible
 release and database together. Reconcile any payments before reopening.
 Review dependency advisories and licenses with the pinned release. Verify
 the target host, capacity and recovery process before handling real data.
+
+## Recovery drill
+
+On Linux with Python 3, run from the repository root as an account with read
+access to the live database and write access to a protected backup directory.
+Use unique file names for every run.
+
+    python3 deploy/snapshot.py /var/lib/coursiq/academy.sqlite /secure/backup-001.sqlite
+    python3 deploy/snapshot.py /secure/backup-001.sqlite /isolated/restore-001.sqlite
+
+The script uses SQLite's online backup API, checks integrity, foreign keys and
+required tables, then publishes a private file. An existing destination fails
+without overwriting it. Use a filesystem supporting hard links. Snapshots
+contain sensitive data. Encrypt them before off-host transfer. Schedule daily
+backups and alert on a nonzero exit or a missed run.
+
+For a real recovery, stop writes and PHP workers first. Preserve the old database
+and its journal files together. Restore into a fresh directory, set ownership
+for PHP-FPM and point DB_DATABASE to the new file. Restore the matching release
+and application key, clear login challenges and revoke restored access tokens
+before reopening. Refresh cached configuration and restart services. Verify
+course progress and payment records against independent records.
+
+The CI deployment check restores an isolated snapshot and compares schema and
+rows. It also sends synthetic login codes through loopback SMTP over a
+temporary HTTPS installation. Real SMTP authentication, deliverability, live
+DNS, off-host storage and recovery time still require staging verification.
