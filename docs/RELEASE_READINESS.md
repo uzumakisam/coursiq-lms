@@ -18,7 +18,7 @@ checks, backup and rollback procedures. Keep public access off during staging.
 ## Historical baseline
 
 The following observations relate to earlier snapshots. Use the current
-[workflow runs](https://github.com/uzumakisam/coursiq-lms/actions) for current evidence.
+[workflow runs](https://github.com/Gowthamgolla/coursiq-lms/actions) for current evidence.
 
 ## Evidence verified from the supplied source archive
 
